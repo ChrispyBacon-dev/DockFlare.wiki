@@ -25,7 +25,7 @@ In External Mode, DockFlare's responsibilities are reduced:
 
 ### Configuration
 
-To enable External Mode, set the following [environment variables](wiki/Environment-Variables) for DockFlare:
+To enable External Mode, set the following [environment variables](EnvironmentVariables.md) for DockFlare:
 
 1.  **`USE_EXTERNAL_CLOUDFLARED=true`**: This flag activates the mode.
 2.  **`EXTERNAL_TUNNEL_ID=your-tunnel-id-from-cloudflare`**: This is the crucial piece – you must provide the unique ID (UUID) of the existing tunnel you want DockFlare to manage rules for.
