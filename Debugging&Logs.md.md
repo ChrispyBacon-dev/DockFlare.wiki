@@ -7,7 +7,7 @@ When issues arise, checking DockFlare's logs is the most crucial step in diagnos
 There are two primary ways to view logs:
 
 1.  **Web UI Real-time Log Stream:**
-    *   Navigate to the DockFlare [Web UI](wiki/Using-the-Web-UI) (e.g., `http://localhost:5000`).
+    *   Navigate to the DockFlare [Web UI](UsingtheWebUI.md) (e.g., `http://localhost:5000`).
     *   Scroll down to the "Real-time Activity Logs" section.
     *   Logs will stream directly in the browser as events happen.
     *   **Pros:** Convenient, real-time view without needing terminal access.
@@ -45,8 +45,8 @@ There are two primary ways to view logs:
 1.  **Check Logs First:** Always start by examining the logs for explicit error messages.
 2.  **Verify Configuration:** Double-check your `.env` file (API token, account/zone IDs, tunnel name/ID) and container labels for typos or incorrect values.
 3.  **Check API Token Permissions:** Go to your Cloudflare dashboard -> My Profile -> API Tokens. Verify the token used by DockFlare has the exact required permissions: `Zone:DNS:Edit` and `Account:Cloudflare Tunnel:Edit`. Create a new token if unsure.
-4.  **Test Cloudflare Connectivity:** Use the `/cloudflare-ping` [Health Check](wiki/Health-Checks) endpoint (if accessible) or manually verify Cloudflare API access from the host if possible.
+4.  **Test Cloudflare Connectivity:** Use the `/cloudflare-ping` [Health Check](HealthChecks.md) endpoint (if accessible) or manually verify Cloudflare API access from the host if possible.
 5.  **Simplify:** If multiple rules are failing, try reducing complexity. Stop all labeled containers except one simple test case. See if that one works.
 6.  **Force Delete:** If a rule seems stuck or incorrectly configured, try using the "Force Delete" button in the Web UI for that specific rule, then restart the corresponding application container to let DockFlare recreate it.
 7.  **Restart DockFlare:** A simple restart can sometimes resolve transient issues: `docker restart dockflare`.
-8.  **Reset State (Last Resort):** If you suspect corrupted state, follow the steps in [State Persistence](wiki/State-Persistence) to reset the `state.json` file (requires stopping DockFlare and removing the volume/file).
+8.  **Reset State (Last Resort):** If you suspect corrupted state, follow the steps in [State Persistence](StatePersistence.md) to reset the `state.json` file (requires stopping DockFlare and removing the volume/file).
