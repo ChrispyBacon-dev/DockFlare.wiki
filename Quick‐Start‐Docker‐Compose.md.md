@@ -1,3 +1,5 @@
+
+```markdown
 # Quick Start (Using Docker Compose)
 
 This guide provides the quickest way to get DockFlare running using Docker Compose.
@@ -35,9 +37,11 @@ networks:
   cloudflare-net:
 ```
 
+### 2. Create `.env` File
 
-2. Create .env File
-Create a file named .env in the same directory as your docker-compose.yml. This file stores your sensitive credentials and configuration settings. Replace the placeholder values with your actual Cloudflare details.
+Create a file named `.env` in the same directory as your `docker-compose.yml`. This file stores your sensitive credentials and configuration settings. **Replace the placeholder values with your actual Cloudflare details.**
+
+```dotenv
 # Required Cloudflare credentials
 CF_API_TOKEN=your_cloudflare_api_token_here
 CF_ACCOUNT_ID=your_cloudflare_account_id_here
@@ -56,3 +60,28 @@ TUNNEL_NAME=my-dockflare-tunnel # Choose a unique name for the tunnel DockFlare 
 # Optional: External cloudflared mode (See Advanced Topics)
 # USE_EXTERNAL_CLOUDFLARED=true
 # EXTERNAL_TUNNEL_ID=your_existing_tunnel_id_if_using_external_mode
+```
+
+**Important:** Ensure the `.env` file is protected and not committed to public repositories.
+
+### 3. Run DockFlare
+
+Navigate to the directory containing your `docker-compose.yml` and `.env` files in your terminal and run:
+
+```bash
+docker compose up -d
+```
+
+This command will:
+*   Pull the `alplat/dockflare:stable` image (if not already present).
+*   Create the `cloudflare-net` network.
+*   Create the `dockflare_data` volume.
+*   Start the `dockflare` container in detached mode (`-d`).
+
+DockFlare will now start, connect to Cloudflare, create/verify the specified tunnel (`TUNNEL_NAME`), start the associated `cloudflared` agent container, and begin listening for Docker events.
+
+### Next Steps
+
+*   [Access the Web UI](wiki/Accessing-the-Web-UI) to monitor DockFlare's status.
+*   Learn how to [Label Your Containers](wiki/Container-Labels) to expose them through the tunnel.
+```
