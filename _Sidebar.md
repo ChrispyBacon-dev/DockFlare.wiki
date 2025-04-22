@@ -18,7 +18,7 @@
     *   [Understanding Graceful Deletion](UnderstandingGracefulDeletion.md)
     *   [Using the Web UI](UsingtheWebUI.md)
 *   **Advanced Topics**
-    *   [External `cloudflared` Mode](External-cloudflared-Mode.md)
+    *   [External `cloudflared` Mode](ExternalcloudflaredMode.md)
     *   [Switching Between Modes](Switching-Between-Modes.md)
     *   [Performance Tuning](Performance-Tuning.md)
     *   [Content Security Policy (CSP)](Content-Security-Policy.md)
