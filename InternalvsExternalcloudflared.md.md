@@ -28,7 +28,7 @@ DockFlare can operate in two distinct modes regarding the `cloudflared` agent (t
     *   DockFlare **does not** create a tunnel or run the `cloudflared` agent container itself.
 *   **Configuration:**
     *   `USE_EXTERNAL_CLOUDFLARED=true` environment variable is **required**.
-    *   `EXTERNAL_TUNNEL_ID` environment variable is **required**. You need to provide the UUID of your existing tunnel. See [Finding Your Tunnel ID](wiki/External-cloudflared-Mode#finding-your-tunnel-id).
+    *   `EXTERNAL_TUNNEL_ID` environment variable is **required**. You need to provide the UUID of your existing tunnel. See [Finding Your Tunnel ID](ExternalcloudflaredMode.md#finding-your-tunnel-id).
     *   `TUNNEL_NAME` environment variable is **ignored**.
 *   **Pros:**
     *   Allows integration with existing `cloudflared` setups.
@@ -49,5 +49,5 @@ DockFlare can operate in two distinct modes regarding the `cloudflared` agent (t
     *   You need fine-grained control over the `cloudflared` agent's parameters.
 
 See also:
-*   [External `cloudflared` Mode](wiki/External-cloudflared-Mode) for setup details.
-*   [Switching Between Modes](wiki/Switching-Between-Modes) for migration steps.
+*   [External `cloudflared` Mode](ExternalcloudflaredMode.md) for setup details.
+*   [Switching Between Modes](SwitchingBetweenModes.md) for migration steps.
