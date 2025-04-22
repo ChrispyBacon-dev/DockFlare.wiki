@@ -5,7 +5,7 @@
     *   [Accessing the Web UI](AccessingtheWebUI.md)
 *   **Core Concepts**
     *   [How DockFlare Works](How‐DockFlare‐Works.md)
-    *   [Internal vs External `cloudflared`](Internal‐vs‐External‐cloudflared.md)
+    *   [Internal vs External `cloudflared`](Internal-vs‐External‐cloudflared.md)
     *   [State-Persistence](State-Persistence.md)
 *   **Configuration**
     *   [Environment Variables](Environment-Variables.md)
