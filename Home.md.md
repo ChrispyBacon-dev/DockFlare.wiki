@@ -13,7 +13,6 @@
 DockFlare automates Cloudflare Tunnel ingress rule management based on Docker container labels, simplifying public exposure of your Dockerized applications. It eliminates manual Cloudflare configuration, acting as a self-hosted ingress controller.
 
 ![Web ui example](https://raw.githubusercontent.com/ChrispyBacon-dev/dockflare/stable/images/status_web.png)
-*(Note: Ensure the image path is correct or upload the image directly to the wiki)*
 
 ## Key Features
 
