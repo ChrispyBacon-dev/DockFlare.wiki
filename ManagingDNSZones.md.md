@@ -6,7 +6,7 @@ There are two ways DockFlare determines the zone for a hostname:
 
 ### 1. Default Zone via Environment Variable (`CF_ZONE_ID`)
 
-*   You provide the Zone ID of your primary or most commonly used domain via the `CF_ZONE_ID` [environment variable](wiki/Environment-Variables) when starting DockFlare.
+*   You provide the Zone ID of your primary or most commonly used domain via the `CF_ZONE_ID` [environment variable](EnvironmentVariables.md) when starting DockFlare.
 *   **How it's used:** If a container label specifies a `hostname` *without* also specifying a `zonename` label, DockFlare assumes the hostname belongs to the zone identified by `CF_ZONE_ID`.
 *   **Requirement:** This environment variable is **required** *unless* you guarantee that *every single* hostname label you use across all your containers also includes a corresponding `zonename` label.
 
