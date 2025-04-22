@@ -10,7 +10,7 @@ DockFlare acts as an intelligent bridge between your Docker environment and your
     *   It connects to the Cloudflare API using your provided token.
     *   It either creates a new Cloudflare Tunnel (using `TUNNEL_NAME`) or verifies an existing one. If managing the tunnel internally, it retrieves the tunnel token.
     *   If running in internal mode, it starts and manages a `cloudflared` agent container using the tunnel token.
-    *   It performs an initial [reconciliation](wiki/Performance-Tuning) to align Cloudflare's configuration with currently running, labeled containers and any persisted state.
+    *   It performs an initial [reconciliation](PerformanceTuning.md) to align Cloudflare's configuration with currently running, labeled containers and any persisted state.
 
 2.  **Event Monitoring:**
     *   DockFlare continuously listens for Docker container events.
