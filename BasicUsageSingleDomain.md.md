@@ -4,7 +4,7 @@ This is the standard method for exposing a single service from a Docker containe
 
 ### Labeling Strategy
 
-You add a set of labels directly to the container definition, using the keys described in [Container Labels](wiki/Container-Labels).
+You add a set of labels directly to the container definition, using the keys described in [Container Labels](ContainerLabels.md).
 
 ### Example `docker-compose.yml`
 
