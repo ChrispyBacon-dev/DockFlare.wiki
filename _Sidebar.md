@@ -11,7 +11,7 @@
     *   [Environment Variables](Environment-Variables.md)
     *   [Container Labels](wContainer-Labels.md)
 *   **Usage Guide**
-    *   [Basic Usage (Single Domain)](Basic-Usage-Single-Domain.md)
+    *   [Basic Usage (Single Domain)](BasicUsageSingleDomain.md)
     *   [Using Multiple Domains (Indexed Labels)](Using-Multiple-Domains-Indexed-Labels.md)
     *   [Using Wildcard Domains](Using-Wildcard-Domains.md)
     *   [Managing DNS Zones](Managing-DNS-Zones.md)
