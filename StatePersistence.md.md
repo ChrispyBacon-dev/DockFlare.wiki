@@ -27,7 +27,7 @@ DockFlare uses a JSON file (default: `/app/data/state.json`) to store informatio
 
 ### Persistence Configuration
 
-In the recommended [Docker Compose setup](wiki/Quick-Start-Docker-Compose), persistence is handled by a named volume:
+In the recommended [Docker Compose setup](QuickStartDockerCompose.md), persistence is handled by a named volume:
 
 ```yaml
 services:
