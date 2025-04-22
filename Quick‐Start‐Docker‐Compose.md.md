@@ -33,7 +33,7 @@ volumes:
 networks:
   # Define the network used by DockFlare and its managed agent
   cloudflare-net:
-
+```
 
 
 2. Create .env File
