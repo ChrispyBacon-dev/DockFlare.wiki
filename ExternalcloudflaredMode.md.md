@@ -59,4 +59,4 @@ If you don't know the ID of your existing tunnel:
 
 *   Ensure your external `cloudflared` agent is running and healthy. DockFlare will configure rules, but they won't work if the tunnel connection itself is down.
 *   The Cloudflare API Token used by DockFlare still needs `Account:Cloudflare Tunnel:Edit` and `Zone:DNS:Edit` permissions to modify the external tunnel's config and manage DNS.
-*   If you need to switch *from* Internal Mode *to* External Mode, follow the cleanup steps outlined in [Switching Between Modes](wiki/Switching-Between-Modes).
+*   If you need to switch *from* Internal Mode *to* External Mode, follow the cleanup steps outlined in [Switching Between Modes](SwitchingBetweenModes.md).
