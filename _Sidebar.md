@@ -9,10 +9,10 @@
     *   [State-Persistence](StatePersistence.md)
 *   **Configuration**
     *   [Environment Variables](EnvironmentVariables.md)
-    *   [Container Labels](wContainer-Labels.md)
+    *   [Container Labels](ContainerLabels.md)
 *   **Usage Guide**
     *   [Basic Usage (Single Domain)](BasicUsageSingleDomain.md)
-    *   [Using Multiple Domains (Indexed Labels)](Using-Multiple-Domains-Indexed-Labels.md)
+    *   [Using Multiple Domains (Indexed Labels)](UsingMultipleDomainsIndexedLabels.md)
     *   [Using Wildcard Domains](Using-Wildcard-Domains.md)
     *   [Managing DNS Zones](Managing-DNS-Zones.md)
     *   [Understanding Graceful Deletion](Understanding-Graceful-Deletion.md)
