@@ -1,4 +1,4 @@
-![Banner](https://raw.githubusercontent.com/ChrispyBacon-dev/dockflare/stable/images/banner.png)
+![Banner](https://raw.githubusercontent.com/ChrispyBacon-dev/dockflare/stable/images/bannertr.png)
 
 [![Maintenance](https://img.shields.io/badge/Maintained%3F-yes-green.svg)](https://github.com/ChrispyBacon-dev/baconflip)
 [![OS](https://img.shields.io/badge/os-linux%20%7C%20windows%20%7C%20macos-brightgreen)]()
