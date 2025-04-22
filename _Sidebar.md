@@ -1,4 +1,4 @@
-*   **[Home](Home.md)**
+*   **[Home](Home)**
 *   **Getting Started**
     *   [Prerequisites](Prerequisites.md)
     *   [Quick Start (Docker Compose)](Quick‐Start‐Docker‐Compose.md)
