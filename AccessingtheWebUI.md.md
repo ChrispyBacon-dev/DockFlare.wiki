@@ -32,6 +32,5 @@ The Web UI provides:
 *   **Real-time Activity Logs:** A stream of logs directly from the DockFlare application, useful for monitoring events and debugging. See [Debugging & Logs](wiki/Debugging-&-Logs).
 
 ![Web ui example](https://raw.githubusercontent.com/ChrispyBacon-dev/dockflare/stable/images/status_web.png)
-*(Note: Ensure the image path is correct or upload the image directly to the wiki)*
 
 **Note:** If you are running DockFlare behind a reverse proxy, ensure it is configured correctly to handle Server-Sent Events (SSE) for the real-time log streaming feature.
