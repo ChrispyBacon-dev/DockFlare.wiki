@@ -4,7 +4,7 @@ DockFlare provides a web-based user interface (UI) for monitoring its status and
 
 ### How to Access
 
-If you followed the [Quick Start (Docker Compose)](wiki/Quick-Start-Docker-Compose) guide, the Web UI is exposed on port `5000` of your Docker host machine.
+If you followed the [Quick Start (Docker Compose)](QuickStartDockerCompose.md) guide, the Web UI is exposed on port `5000` of your Docker host machine.
 
 Open your web browser and navigate to:
 
