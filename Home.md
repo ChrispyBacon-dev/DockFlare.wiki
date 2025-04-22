@@ -37,8 +37,3 @@ DockFlare automates Cloudflare Tunnel ingress rule management based on Docker co
 -   **Content Security Policy (CSP)**: Ensures secure loading of resources and compatibility with reverse proxies.
 
 This Wiki provides detailed information on getting started, configuration options, usage patterns, and troubleshooting.
-
-*   **New users:** Start with [Getting Started](wiki/Getting-Started).
-*   **Understand the basics:** See [Core Concepts](wiki/Core-Concepts).
-*   **Configure DockFlare:** Check out [Configuration](wiki/Configuration).
-*   **Learn how to use labels:** Visit the [Usage Guide](wiki/Usage-Guide).
