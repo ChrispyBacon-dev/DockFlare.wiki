@@ -29,7 +29,7 @@ The Web UI provides:
     *   Associated Container ID
     *   Scheduled Deletion Time (if pending deletion)
     *   **Force Delete** button: Immediately remove the rule from Cloudflare and DockFlare's state (use with caution).
-*   **Real-time Activity Logs:** A stream of logs directly from the DockFlare application, useful for monitoring events and debugging. See [Debugging & Logs](wiki/Debugging-&-Logs).
+*   **Real-time Activity Logs:** A stream of logs directly from the DockFlare application, useful for monitoring events and debugging. See [Debugging & Logs](Debugging&Logs.md).
 
 ![Web ui example](https://raw.githubusercontent.com/ChrispyBacon-dev/dockflare/stable/images/status_web.png)
 
