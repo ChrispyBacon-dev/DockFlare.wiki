@@ -13,7 +13,7 @@
 *   **Usage Guide**
     *   [Basic Usage (Single Domain)](BasicUsageSingleDomain.md)
     *   [Using Multiple Domains (Indexed Labels)](UsingMultipleDomainsIndexedLabels.md)
-    *   [Using Wildcard Domains](Using-Wildcard-Domains.md)
+    *   [Using Wildcard Domains](UsingWildcardDomains.md)
     *   [Managing DNS Zones](Managing-DNS-Zones.md)
     *   [Understanding Graceful Deletion](Understanding-Graceful-Deletion.md)
     *   [Using the Web UI](Using-the-Web-UI.md)
