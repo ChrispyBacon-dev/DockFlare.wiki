@@ -1,7 +1,7 @@
 *   **[Home](wiki/Home)**
 *   **Getting Started**
     *   [Prerequisites](wiki/Prerequisites.md)
-    *   [Quick Start (Docker Compose)](wiki/Quick-Start-Docker-Compose.md)
+    *   [Quick Start (Docker Compose)](wiki/Quick‐Start‐Docker‐Compose.md)
     *   [Accessing the Web UI](wiki/Accessing-the-Web-UI.md)
 *   **Core Concepts**
     *   [How DockFlare Works](wiki/How-DockFlare-Works.md)
