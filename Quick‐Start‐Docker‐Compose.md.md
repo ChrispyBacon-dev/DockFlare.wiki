@@ -80,6 +80,6 @@ DockFlare will now start, connect to Cloudflare, create/verify the specified tun
 
 ### Next Steps
 
-*   [Access the Web UI](https://github.com/ChrispyBacon-dev/DockFlare/wiki/AccessingtheWebUI.md) to monitor DockFlare's status.
+*   [Access the Web UI](AccessingtheWebUI.md) to monitor DockFlare's status.
 *   Learn how to [Label Your Containers](ContainerLabels) to expose them through the tunnel.
 ```
