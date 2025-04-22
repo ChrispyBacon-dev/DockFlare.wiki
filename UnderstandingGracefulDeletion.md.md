@@ -13,7 +13,7 @@ The grace period serves several important functions:
 ### How it Works
 
 1.  **Container Stop Event:** DockFlare detects that a labeled container has stopped (e.g., `docker stop my-container`, or the container exits).
-2.  **Mark for Deletion:** DockFlare finds the corresponding rule(s) in its internal [state](wiki/State-Persistence). It marks these rules as "Pending Deletion" and records the current time plus the configured grace period duration as the "Scheduled Deletion Time". This status is visible in the [Web UI](wiki/Using-the-Web-UI).
+2.  **Mark for Deletion:** DockFlare finds the corresponding rule(s) in its internal [state](StatePersistence.md). It marks these rules as "Pending Deletion" and records the current time plus the configured grace period duration as the "Scheduled Deletion Time". This status is visible in the [Web UI](wiki/Using-the-Web-UI).
 3.  **Grace Period Countdown:** The rule remains active in Cloudflare (DNS and tunnel ingress) during the grace period.
 4.  **Container Restart:** If the *same* container (identified by its ID or potentially by labels/name depending on DockFlare's logic) restarts *before* the grace period expires, DockFlare typically detects this and cancels the pending deletion, marking the rule as "Active" again.
 5.  **Cleanup Check:** DockFlare periodically runs a cleanup task (controlled by `CLEANUP_INTERVAL_SECONDS`). This task checks for any rules marked as "Pending Deletion" whose "Scheduled Deletion Time" has passed.
@@ -24,10 +24,10 @@ The grace period serves several important functions:
 
 ### Configuration
 
-*   **`GRACE_PERIOD_SECONDS`**: [Environment variable](wiki/Environment-Variables) defining the length of the grace period in seconds.
+*   **`GRACE_PERIOD_SECONDS`**: [Environment variable](EnvironmentVariables.md) defining the length of the grace period in seconds.
     *   Default: `28800` (8 hours)
     *   Set to `0` to disable the grace period (rules deleted almost immediately upon container stop - **not generally recommended**).
-*   **`CLEANUP_INTERVAL_SECONDS`**: [Environment variable](wiki/Environment-Variables) defining how often DockFlare checks for expired grace periods.
+*   **`CLEANUP_INTERVAL_SECONDS`**: [Environment variable](EnvironmentVariables.md) defining how often DockFlare checks for expired grace periods.
     *   Default: `300` (5 minutes)
 
 ### Forcing Deletion
