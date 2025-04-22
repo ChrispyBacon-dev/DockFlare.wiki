@@ -36,6 +36,6 @@ These labels allow for more specific configuration:
 DockFlare supports two ways to apply these labels:
 
 1.  **[Basic Usage (Single Domain)](BasicUsageSingleDomain.md):** Use simple labels (`{prefix}.hostname`, `{prefix}.service`, etc.) to expose one hostname per container.
-2.  **[Using Multiple Domains (Indexed Labels)](UsingMultipleDomainsIndexesLabels.md):** Use indexed labels (`{prefix}.0.hostname`, `{prefix}.1.hostname`, etc.) to expose multiple hostnames, potentially with different configurations, from a single container.
+2.  **[Using Multiple Domains (Indexed Labels)](UsingMultipleDomainsIndexedLabels.md):** Use indexed labels (`{prefix}.0.hostname`, `{prefix}.1.hostname`, etc.) to expose multiple hostnames, potentially with different configurations, from a single container.
 
 See the linked pages for detailed examples of how to apply these labels in your `docker-compose.yml` or `docker run` commands.
