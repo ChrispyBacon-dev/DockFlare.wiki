@@ -1,5 +1,3 @@
-
-```markdown
 # Quick Start (Using Docker Compose)
 
 This guide provides the quickest way to get DockFlare running using Docker Compose.
