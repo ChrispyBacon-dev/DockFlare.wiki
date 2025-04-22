@@ -26,5 +26,5 @@
     *   [Common Issues](CommonIssues.md)
     *   [Debugging & Logs](Debugging&Logs.md)
     *   [Health Checks](HealthChecks.md)
-*   **[Contributing](Contributin.md)**
+*   **[Contributing](Contributing.md)**
 *   **[License](License.md)**
