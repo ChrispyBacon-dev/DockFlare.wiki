@@ -15,7 +15,7 @@ Located at the top, this section provides a quick overview:
 
 *   **DockFlare Status:** Indicates the overall health or initialization state of the DockFlare application itself.
 *   **Tunnel Status:** Shows whether DockFlare has successfully connected to or created the configured Cloudflare Tunnel. Statuses might include "Connected", "Creating", "Error", etc.
-*   **Agent Status (Internal Mode Only):** Displays the status of the `cloudflared` agent container that DockFlare manages when running in the default [Internal Mode](wiki/Internal-vs-External-cloudflared). Statuses might include "Running", "Stopped", "Starting", "Error". This section is hidden or indicates "External" when running in [External Mode](wiki/External-cloudflared-Mode).
+*   **Agent Status (Internal Mode Only):** Displays the status of the `cloudflared` agent container that DockFlare manages when running in the default [Internal Mode](InternalvsExternalcloudflared.md). Statuses might include "Running", "Stopped", "Starting", "Error". This section is hidden or indicates "External" when running in [External Mode](ExternalcloudflaredMode.md).
 
 ### 2. Agent Controls (Internal Mode Only)
 
@@ -41,6 +41,6 @@ This table lists all the ingress rules currently known to DockFlare, based on co
 
 *   **Log Stream:** This section displays logs directly from the DockFlare application in real-time using Server-Sent Events (SSE).
 *   **Content:** Shows container detection events, label processing, Cloudflare API interactions (tunnel creation, DNS updates, ingress rule changes), errors, and status updates.
-*   **Usefulness:** Essential for monitoring DockFlare's operations, diagnosing configuration issues, and understanding why a service might not be exposed as expected. See also [Debugging & Logs](wiki/Debugging-&-Logs).
+*   **Usefulness:** Essential for monitoring DockFlare's operations, diagnosing configuration issues, and understanding why a service might not be exposed as expected. See also [Debugging & Logs](Debugging&Logs.md).
 
 **Note on Reverse Proxies:** If accessing the UI through a reverse proxy (like Nginx, Traefik, Caddy), ensure the proxy is configured to handle Server-Sent Events (SSE) correctly (e.g., no excessive buffering, appropriate timeouts) for the real-time log stream to function properly.
