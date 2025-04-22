@@ -29,7 +29,7 @@ This table lists all the ingress rules currently known to DockFlare, based on co
 *   **Service:** The internal target service (`protocol://host:port`).
 *   **Status:**
     *   `Active`: The rule is configured in Cloudflare and linked to a running container.
-    *   `Pending Deletion`: The associated container has stopped, and the rule is scheduled for deletion after the [grace period](wiki/Understanding-Graceful-Deletion).
+    *   `Pending Deletion`: The associated container has stopped, and the rule is scheduled for deletion after the [grace period](UnderstandingGracefulDeletion.md).
     *   `Deleting`: The rule is actively being deleted from Cloudflare.
     *   `Error`: There was a problem configuring or deleting this rule. Check logs.
 *   **Container ID:** The short ID of the Docker container that generated this rule.
