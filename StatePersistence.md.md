@@ -49,7 +49,7 @@ If you are *not* using the volume mount, the state file will be ephemeral and lo
 
 ### Resetting State
 
-If you encounter persistent issues or want a completely fresh start (e.g., after major configuration changes or when [Switching Between Modes](wiki/Switching-Between-Modes)), you might need to reset the state. You can do this by:
+If you encounter persistent issues or want a completely fresh start (e.g., after major configuration changes or when [Switching Between Modes](SwitchingBetweenModes.md)), you might need to reset the state. You can do this by:
 
 1.  Stopping the DockFlare container (`docker stop dockflare`).
 2.  Removing the persistent volume (`docker volume rm dockflare_data`). **Warning:** This deletes the `state.json` file.
