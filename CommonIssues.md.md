@@ -32,7 +32,7 @@ Here are some common problems users might encounter and potential solutions:
         3.  **Valid Hostname/Service?**
             *   Is the `hostname` a valid FQDN (e.g., `my-app.example.com`) within a zone managed by your Cloudflare account?
             *   Is the `service` format correct (`protocol://host:port`, e.g., `http://my-app:80`, `https://backend:443`)?
-        4.  **DockFlare Logs?** Check the [DockFlare logs](wiki/Debugging-&-Logs) (Web UI or `docker logs dockflare`) for errors related to container detection, label parsing, DNS creation, or tunnel configuration updates.
+        4.  **DockFlare Logs?** Check the [DockFlare logs](Debugging&Logs.md) (Web UI or `docker logs dockflare`) for errors related to container detection, label parsing, DNS creation, or tunnel configuration updates.
         5.  **API Permissions?** Does your `CF_API_TOKEN` have the required permissions (`Zone:DNS:Edit`, `Account:Cloudflare Tunnel:Edit`)?
 
 *   **Error Creating DNS Record / Tunnel Rule**
@@ -40,7 +40,7 @@ Here are some common problems users might encounter and potential solutions:
     *   **Solution:**
         *   Check DockFlare logs for specific error messages from the Cloudflare API.
         *   Verify API Token permissions.
-        *   Check if you might be hitting Cloudflare API rate limits (HTTP 429 errors). See [Performance Tuning](wiki/Performance-Tuning).
+        *   Check if you might be hitting Cloudflare API rate limits (HTTP 429 errors). See [Performance Tuning](PerformanceTuning.md).
         *   Ensure the `hostname` is valid and within a zone associated with your `CF_ZONE_ID` or the specified `zonename`.
         *   Ensure the `service` URL is correctly formatted.
 
