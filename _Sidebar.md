@@ -20,11 +20,11 @@
 *   **Advanced Topics**
     *   [External `cloudflared` Mode](ExternalcloudflaredMode.md)
     *   [Switching Between Modes](ExternalcloudflaredMode.md)
-    *   [Performance Tuning](Performance-Tuning.md)
-    *   [Content Security Policy (CSP)](Content-Security-Policy.md)
+    *   [Performance Tuning](PerformanceTuning.md)
+    *   [Content Security Policy (CSP)](ContentSecurityPolicy.md)
 *   **Troubleshooting**
-    *   [Common Issues](Common-Issues.md)
-    *   [Debugging & Logs](Debugging-&-Logs.md)
-    *   [Health Checks](Health-Checks.md)
+    *   [Common Issues](CommonIssues.md)
+    *   [Debugging & Logs](Debugging&Logs.md)
+    *   [Health Checks](HealthChecks.md)
 *   **[Contributing](Contributin.mdg)**
 *   **[License](License.md)**
