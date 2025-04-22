@@ -14,7 +14,7 @@
     *   [Basic Usage (Single Domain)](BasicUsageSingleDomain.md)
     *   [Using Multiple Domains (Indexed Labels)](UsingMultipleDomainsIndexedLabels.md)
     *   [Using Wildcard Domains](UsingWildcardDomains.md)
-    *   [Managing DNS Zones](Managing-DNS-Zones.md)
+    *   [Managing DNS Zones](ManagingDNSZones.md)
     *   [Understanding Graceful Deletion](Understanding-Graceful-Deletion.md)
     *   [Using the Web UI](Using-the-Web-UI.md)
 *   **Advanced Topics**
