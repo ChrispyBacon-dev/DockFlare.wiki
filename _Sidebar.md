@@ -6,7 +6,7 @@
 *   **Core Concepts**
     *   [How DockFlare Works](How‐DockFlare‐Works.md)
     *   [Internal vs External `cloudflared`](InternalvsExternalcloudflared.md)
-    *   [State-Persistence](State-Persistence.md)
+    *   [State-Persistence](StatePersistence.md)
 *   **Configuration**
     *   [Environment Variables](Environment-Variables.md)
     *   [Container Labels](wContainer-Labels.md)
