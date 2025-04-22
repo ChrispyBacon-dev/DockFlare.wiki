@@ -7,7 +7,7 @@ DockFlare maintains an internal state to ensure consistency and manage features 
 DockFlare uses a JSON file (default: `/app/data/state.json`) to store information about:
 
 1.  **Managed Ingress Rules:** A list of hostnames and their associated service targets that DockFlare is currently managing based on container labels.
-2.  **Deletion Timers:** When a labeled container stops, DockFlare records the rule and the timestamp when its [grace period](wiki/Understanding-Graceful-Deletion) expires.
+2.  **Deletion Timers:** When a labeled container stops, DockFlare records the rule and the timestamp when its [grace period](UnderstandingGracefulDeletion.md) expires.
 3.  **Associated Container IDs:** Links each managed rule back to the Docker container ID that created it.
 
 ### How it Works
