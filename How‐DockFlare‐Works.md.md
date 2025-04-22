@@ -26,10 +26,10 @@ DockFlare acts as an intelligent bridge between your Docker environment and your
         *   Determines the correct Cloudflare Zone ID (using `zonename` label or default `CF_ZONE_ID`).
         *   Uses the Cloudflare API to add a CNAME DNS record pointing the specified `hostname` to the tunnel's address (`<tunnel-id>.cfargotunnel.com`).
         *   Updates the Cloudflare Tunnel's configuration file to include the new ingress rule mapping the `hostname` to the internal `service`.
-        *   Saves the managed rule details to its [state file](wiki/State-Persistence).
+        *   Saves the managed rule details to its [state file](StatePersistence.md).
     *   **Container Stop/Die:** If a labeled container stops:
         *   DockFlare marks the corresponding ingress rule(s) for deletion.
-        *   It schedules the actual deletion based on the `GRACE_PERIOD_SECONDS`. See [Understanding Graceful Deletion](wiki/Understanding-Graceful-Deletion).
+        *   It schedules the actual deletion based on the `GRACE_PERIOD_SECONDS`. See [Understanding Graceful Deletion](UnderstandingGracefulDeletion.md).
         *   Once the grace period expires, DockFlare removes the CNAME record and the ingress rule from the tunnel configuration via the Cloudflare API and updates its state file.
 
 5.  **Periodic Cleanup:** DockFlare periodically checks for rules whose grace period has expired and processes their deletion.
