@@ -15,7 +15,7 @@
     *   [Using Multiple Domains (Indexed Labels)](UsingMultipleDomainsIndexedLabels.md)
     *   [Using Wildcard Domains](UsingWildcardDomains.md)
     *   [Managing DNS Zones](ManagingDNSZones.md)
-    *   [Understanding Graceful Deletion](Understanding-Graceful-Deletion.md)
+    *   [Understanding Graceful Deletion](UnderstandingGracefulDeletion.md)
     *   [Using the Web UI](Using-the-Web-UI.md)
 *   **Advanced Topics**
     *   [External `cloudflared` Mode](External-cloudflared-Mode.md)
