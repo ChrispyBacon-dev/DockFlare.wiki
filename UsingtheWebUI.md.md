@@ -2,7 +2,7 @@
 
 DockFlare includes a built-in web interface that provides visibility into its status and allows for basic management tasks.
 
-**Access:** [How to Access the Web UI](wiki/Accessing-the-Web-UI) (Typically `http://localhost:5000`)
+**Access:** [How to Access the Web UI](AccessingtheWebUI.md) (Typically `http://localhost:5000`)
 
 ![Web ui example](https://raw.githubusercontent.com/ChrispyBacon-dev/dockflare/stable/images/status_web.png)
 *(Note: Ensure the image path is correct or upload the image directly to the wiki)*
