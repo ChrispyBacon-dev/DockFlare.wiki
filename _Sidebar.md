@@ -16,7 +16,7 @@
     *   [Using Wildcard Domains](UsingWildcardDomains.md)
     *   [Managing DNS Zones](ManagingDNSZones.md)
     *   [Understanding Graceful Deletion](UnderstandingGracefulDeletion.md)
-    *   [Using the Web UI](Using-the-Web-UI.md)
+    *   [Using the Web UI](UsingtheWebUI.md)
 *   **Advanced Topics**
     *   [External `cloudflared` Mode](External-cloudflared-Mode.md)
     *   [Switching Between Modes](Switching-Between-Modes.md)
