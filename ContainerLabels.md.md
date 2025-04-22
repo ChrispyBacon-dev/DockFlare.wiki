@@ -8,7 +8,7 @@ DockFlare monitors Docker events and inspects container labels. If a container h
 
 DockFlare looks for labels starting with a specific prefix.
 *   **Default Prefix:** `cloudflare.tunnel`
-*   **Custom Prefix:** You can change this using the `LABEL_PREFIX` [environment variable](wiki/Environment-Variables).
+*   **Custom Prefix:** You can change this using the `LABEL_PREFIX` [environment variable](EnvironmentVariables.md).
 
 In the examples below, we will use the default prefix `cloudflare.tunnel`. If you set a custom prefix (e.g., `LABEL_PREFIX=cf.ingress`), replace `cloudflare.tunnel` with `cf.ingress` in your labels.
 
