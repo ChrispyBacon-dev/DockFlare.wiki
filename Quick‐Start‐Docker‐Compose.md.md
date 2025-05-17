@@ -6,58 +6,74 @@ This guide provides the quickest way to get DockFlare running using Docker Compo
 
 Create a file named `docker-compose.yml` with the following content. This defines the DockFlare service, its network, and a volume for persistent state.
 
-```yaml
-version: '3.8'
-services:
-  dockflare:
-    image: alplat/dockflare:stable # Use the desired image tag
-    container_name: dockflare
-    restart: unless-stopped
-    ports:
-      - "5000:5000"  # Exposes the Web UI on port 5000
-    env_file:
-      - .env        # Loads configuration from the .env file
-    volumes:
-      # Required to monitor Docker container events
-      - /var/run/docker.sock:/var/run/docker.sock:ro
-      # Persistent storage for state.json (managed rules, deletion timers)
-      - dockflare_data:/app/data
-    networks:
-      # Network for communication with the managed cloudflared agent
-      - cloudflare-net
-
-volumes:
-  # Define the persistent volume
-  dockflare_data:
-
-networks:
-  # Define the network used by DockFlare and its managed agent
-  cloudflare-net:
-```
+   ```yaml
+   version: '3.8'
+   services:
+     dockflare:
+       image: alplat/dockflare:stable
+       container_name: dockflare
+       restart: unless-stopped
+       ports:
+         - "5000:5000"  # Web UI port
+       env_file:
+         - .env  # Load environment variables from .env file
+       environment:
+         - STATE_FILE_PATH=/app/data/state.json
+         - TZ=Europe/Zurich  # Set your timezone here  
+       volumes:
+         - /var/run/docker.sock:/var/run/docker.sock:ro  # Required to monitor Docker events
+         - dockflare_data:/app/data  # Persistent storage for state
+       networks:
+         - cloudflare-net  # Network for communication with cloudflared agent
+       labels: # Optional keep in mind to set access policy
+         - cloudflare.tunnel.enable=true
+         - cloudflare.tunnel.hostname=dockflare.yourdomain.tld # update your domain 
+         - cloudflare.tunnel.service=http://dockflare:5000 
+   volumes:
+     dockflare_data:
+   networks:
+     cloudflare-net:
+      name: cloudflare-net
+   ```
 
 ### 2. Create `.env` File
 
 Create a file named `.env` in the same directory as your `docker-compose.yml`. This file stores your sensitive credentials and configuration settings. **Replace the placeholder values with your actual Cloudflare details.**
 
-```dotenv
-# Required Cloudflare credentials
-CF_API_TOKEN=your_cloudflare_api_token_here
-CF_ACCOUNT_ID=your_cloudflare_account_id_here
-CF_ZONE_ID=your_cloudflare_zone_id_here
-
-# Tunnel configuration (Required unless using External Mode)
-TUNNEL_NAME=my-dockflare-tunnel # Choose a unique name for the tunnel DockFlare will manage
-
-# Optional: Grace period before deleting rules for stopped containers (Default: 28800 seconds = 8 hours)
-# GRACE_PERIOD_SECONDS=28800
-
-# Optional: Prefix for Docker labels (Default: cloudflare.tunnel)
-# LABEL_PREFIX=cloudflare.tunnel
-
-# --- Do not uncomment these unless you understand External Mode ---
-# Optional: External cloudflared mode (See Advanced Topics)
-# USE_EXTERNAL_CLOUDFLARED=true
-# EXTERNAL_TUNNEL_ID=your_existing_tunnel_id_if_using_external_mode
+   ```dotenv
+   # Cloudflare API Token (REQUIRED)
+   CF_API_TOKEN=your_cloudflare_api_token
+   # Cloudflare Account ID (REQUIRED) - dash.cloudflare.com/ACCOUNT_ID
+   CF_ACCOUNT_ID=your_cloudflare_account_id
+   # Cloudflare Zone ID (REQUIRED)
+   CF_ZONE_ID=your_cloudflare_zone_id
+   # Tunnel Name (REQUIRED only when NOT using external cloudflared)
+   TUNNEL_NAME=DockFlare
+   # Use External Cloudflared (OPTIONAL)
+   USE_EXTERNAL_CLOUDFLARED=false
+   # External Tunnel ID (REQUIRED if USE_EXTERNAL_CLOUDFLARED=true) 
+   EXTERNAL_TUNNEL_ID=6ff42ae2-765d-4adf-befc-ca51f8e4e688 # Example Tunnel ID format
+   # Docker Network Name (internal cloudflared mode)
+   CLOUDFLARED_NETWORK_NAME=cloudflare-net
+   # Label Prefix for Docker Containers
+   LABEL_PREFIX=cloudflare.tunnel
+   # Grace Period for Rule Deletion (seconds, default: 1h)
+   GRACE_PERIOD_SECONDS=6000
+   # Cleanup Interval (seconds)
+   CLEANUP_INTERVAL_SECONDS=300
+   # Agent Status Update Interval (seconds)
+   AGENT_STATUS_UPDATE_INTERVAL_SECONDS=10
+   # Scan All Docker Networks (default: false)
+   SCAN_ALL_NETWORKS=false
+   # Max Concurrent DNS Operations (default: 3)
+   MAX_CONCURRENT_DNS_OPS=3
+   # Reconciliation Batch Size (default: 3)
+   RECONCILIATION_BATCH_SIZE=3
+   # Trusted Proxies (IPs/CIDR ranges)
+   # TRUSTED_PROXIES=172.16.0.0/12,192.168.0.0/16
+   # Default TLS Verification Setting (skip verification) (default: false)
+   DEFAULT_NO_TLS_VERIFY=false
+   STATE_FILE_PATH=/app/data/state.json
 ```
 
 **Important:** Ensure the `.env` file is protected and not committed to public repositories.
