@@ -9,8 +9,8 @@ Before you begin setting up DockFlare, ensure you have the following prerequisit
 *   **Cloudflare Account:** You need an active Cloudflare account.
 *   **Cloudflare API Token:** DockFlare requires an API token to interact with your Cloudflare account.
     *   **Permissions Required:** The token needs the following permissions:
-        *   `Zone:DNS:Edit`: To create and manage DNS records for your hostnames.
-        *   `Account:Cloudflare Tunnel:Edit`: To create, manage, and configure Cloudflare Tunnels.
+    - API Token with Account:Cloudflare Tunnel:Edit, Account:Account Settings:Read, Account:Access: Apps and Policies:Edit, Zone:Zone:Read, Zone:DNS:Edit
+  ![Cloudflare API](images/cf.png)
     *   [How to Create a Cloudflare API Token](https://developers.cloudflare.com/fundamentals/api/get-started/create-token/)
 *   **Cloudflare Account ID:** Needed to identify your Cloudflare account.
     *   **How to find it:** Log in to your [Cloudflare Dashboard](https://dash.cloudflare.com), select any domain, and find the **Account ID** listed in the **Overview** section on the right sidebar.
