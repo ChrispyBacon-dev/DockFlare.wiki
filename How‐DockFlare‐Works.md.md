@@ -1,69 +1,57 @@
 # How DockFlare Works
 
-DockFlare acts as an intelligent bridge between your Docker environment and your Cloudflare configuration. It automates the process of exposing Docker services securely to the internet via Cloudflare Tunnels and managing their Zero Trust Access policies.
+DockFlare acts as an intelligent, self-hosted controller that bridges your Docker environment with your Cloudflare account. It automates the entire lifecycle of exposing services securely to the internet via Cloudflare Tunnels and managing their Zero Trust Access policies.
 
 ### Core Mechanism
 
-1.  **Initialization:**
-    *   On startup, DockFlare reads its configuration (from environment variables).
-    *   It connects to the Docker API to listen for container events (start, stop, die).
-    *   It connects to the Cloudflare API using your provided token.
-    *   It either creates a new Cloudflare Tunnel (using `TUNNEL_NAME`) or verifies an existing one. If managing the tunnel internally, it retrieves the tunnel token.
-    *   If running in internal mode, it starts and manages a `cloudflared` agent container using the tunnel token.
-    *   It performs an initial [reconciliation](PerformanceTuning.md) to align Cloudflare's configuration (Tunnel ingress, DNS, and Access Applications) with currently running, labeled containers and any persisted state, respecting UI overrides for Access Policies.
+The process can be broken down into several key stages:
 
-2.  **Event Monitoring:**
-    *   DockFlare continuously listens for Docker container events.
+#### 1. Startup & Reconciliation
+On startup, DockFlare performs a comprehensive initialization and reconciliation sequence:
+1.  **Configuration Loading:** Reads all settings from the `.env` file.
+2.  **State Loading:** Loads the `state.json` file to understand previously managed rules and UI overrides.
+3.  **Cloudflare API Connection:** Connects to the Cloudflare API using your provided token.
+4.  **Tunnel Initialization:** Creates a new Cloudflare Tunnel (using `TUNNEL_NAME`) or verifies an existing one. In managed mode, it retrieves the necessary tunnel token.
+5.  **Agent Reconciliation (Managed Mode):** This is a critical step. DockFlare inspects the managed `cloudflared-agent` container (if it exists) and compares its configuration (network, image version) against the current `.env` settings. If a mismatch is found, it **automatically recreates the agent** to ensure it's always running with the correct configuration. If the agent doesn't exist, it's created.
+6.  **Initial Scan:** DockFlare performs a full scan of all running Docker containers, processing their labels to establish a "desired state" of ingress rules.
+7.  **State Alignment:** It compares this desired state with the loaded `state.json` and the actual configuration on Cloudflare, making any necessary API calls to align DNS records, tunnel ingress rules, and Access Applications.
 
-3.  **Label Detection:**
-    *   When a container starts or stops, DockFlare inspects its labels.
-    *   It looks for labels matching the configured `LABEL_PREFIX` (default: `cloudflare.tunnel.`).
-    *   Crucially, it checks for `cloudflare.tunnel.enable="true"`.
-    *   It also checks for Access Policy labels (e.g., `cloudflare.tunnel.access.policy`, `cloudflare.tunnel.access.custom_rules`, etc.) to define the initial desired access control for the service.
+#### 2. Continuous Event Monitoring
+Once initialized, DockFlare continuously listens for Docker container events (e.g., `start`, `stop`, `die`).
 
-4.  **Rule & Access Policy Management:**
-    *   **Container Start:** If a container starts with the required `enable`, `hostname`, and `service` labels:
-        *   DockFlare constructs an ingress rule (hostname + service target).
-        *   It determines the correct Cloudflare Zone ID (using `zonename` label or default `CF_ZONE_ID`).
-        *   It uses the Cloudflare API to add/verify a CNAME DNS record pointing the specified `hostname` to the tunnel's address (`<tunnel-id>.cfargotunnel.com`).
-        *   It updates the Cloudflare Tunnel's configuration file to include the new ingress rule.
-        *   **Access Policy (Label-Driven Initial Setup):** If Access Policy labels are present and the rule is not currently UI-overridden for its Access Policy, DockFlare creates or updates the corresponding Cloudflare Access Application.
-        *   It saves the managed rule details (including ingress, DNS info, Access Application ID, and UI override status) to its [state file](StatePersistence.md).
-    *   **Container Stop/Die:** If a labeled container stops:
-        *   DockFlare marks the corresponding ingress rule(s) and any associated, DockFlare-managed Access Application(s) for deletion.
-        *   It schedules the actual deletion based on the `GRACE_PERIOD_SECONDS`. See [Understanding Graceful Deletion](UnderstandingGracefulDeletion.md).
-        *   Once the grace period expires, DockFlare removes the CNAME record, the ingress rule from the tunnel configuration, and the Access Application (if managed by DockFlare and not overridden by a broader policy) via the Cloudflare API, then updates its state file.
+#### 3. Label-Based Rule Management
+When a container starts, DockFlare inspects its labels to decide what to do.
+1.  **Prefix Detection:** It looks for labels matching the configured `LABEL_PREFIX` (default: **`dockflare.`**).
+2.  **Enablement:** It checks for the essential `dockflare.enable="true"` label.
+3.  **Rule Definition:** It reads labels like `dockflare.hostname`, `dockflare.path`, and `dockflare.service` to construct one or more ingress rules for the container.
+4.  **Cloudflare Configuration:** For each valid rule, DockFlare automatically:
+    *   Creates or verifies a CNAME DNS record for the hostname.
+    *   Adds the ingress rule (hostname + path + service) to the Cloudflare Tunnel configuration.
+    *   If Access Policy labels (e.g., `dockflare.access.policy`) are present, it creates or updates the corresponding Cloudflare Access Application.
+    *   Saves the complete rule definition to `state.json`.
 
-5.  **Web UI Interaction (for Access Policies):**
-    *   The [Web UI](UsingtheWebUI.md) allows for dynamic management of Access Policies for already established ingress rules.
-    *   **UI Override:** When an Access Policy is set or changed via the Web UI, this configuration takes precedence over any Access Policy labels defined on the container. This UI-set policy is persisted and will be reapplied even if DockFlare or the container restarts.
-    *   **Revert to Labels:** Users can explicitly choose to "Revert to Labels" via the UI, at which point DockFlare will remove the UI-managed Access Application (if any) and re-apply the Access Policy based on the container's current labels during the next reconciliation.
+#### 4. UI-Based Rule Management
+DockFlare isn't limited to Docker containers. The Web UI provides powerful manual management capabilities.
+-   **Manual Rules:** You can **add, edit, and delete** ingress rules for non-Dockerized services (like a router or a VM). DockFlare manages the associated DNS records and ingress rules just as it does for container-based rules.
+-   **Access Policy Overrides:** For any rule (Docker or manual), you can use the UI to set or change its Access Policy. This UI-set policy is saved in `state.json` and **takes precedence over any labels** on a container, surviving restarts.
+-   **Revert to Labels:** The UI provides a "Revert" button to remove the policy override, allowing the container's labels to take control again during the next reconciliation.
 
-6.  **Periodic Reconciliation & Cleanup:**
-    *   DockFlare periodically reconciles the state of managed rules, Cloudflare DNS, Tunnel ingress, and Access Applications with the actual running containers and their labels (always respecting UI overrides for Access Policies).
-    *   It also checks for rules whose grace period has expired and processes their deletion.
+#### 5. Graceful Deletion & Cleanup
+1.  **Container Stop:** When a labeled container stops, DockFlare marks its rules for deletion but does not act immediately.
+2.  **Grace Period:** It waits for the duration specified in `GRACE_PERIOD_SECONDS`. This prevents rules from being torn down during a simple container restart or temporary stop. See [Understanding Graceful Deletion](Understanding-Graceful-Deletion.md).
+3.  **Cleanup:** After the grace period expires, a periodic cleanup task removes the CNAME DNS record, the ingress rule from the tunnel, and any associated Access Application from Cloudflare.
 
 ### Example Workflow
 
-1.  **Start DockFlare**: You run the DockFlare container. It initializes, creates/connects to the tunnel, and starts the `cloudflared` agent (in internal mode).
-2.  **Label Your Containers**: You start a new web service container (e.g., `nginx`) and add labels:
-    *   `cloudflare.tunnel.enable="true"`
-    *   `cloudflare.tunnel.hostname="my-app.example.com"`
-    *   `cloudflare.tunnel.service="http://nginx-container-name:80"`
-    *   `cloudflare.tunnel.access.policy="authenticate"` (Optional: defines initial Access Policy)
-3.  **Automatic Configuration**: DockFlare detects the new container. It automatically:
-    *   Creates a CNAME record `my-app.example.com`.
-    *   Adds an ingress rule to the tunnel for `my-app.example.com`.
-    *   If `access.policy` was "authenticate", it creates a Cloudflare Access Application requiring authentication for `my-app.example.com`.
-    *   Your service becomes accessible, potentially protected by the label-defined Access Policy.
-4.  **UI Policy Adjustment (Optional)**: You navigate to the DockFlare Web UI. For `my-app.example.com`, you decide to change the Access Policy to "Bypass" using the "Edit Policy" dropdown.
-    *   DockFlare updates the Cloudflare Access Application to "Bypass".
-    *   The state for `my-app.example.com` is now marked as "UI Override" for its Access Policy. This "Bypass" policy will persist even if the `nginx` container restarts with the "authenticate" label.
-5.  **Revert Policy (Optional)**: Later, you decide the "authenticate" label should take effect again. In the UI, you click "Revert to Labels" for `my-app.example.com`.
-    *   DockFlare deletes the UI-managed "Bypass" Access Application.
-    *   On the next reconciliation, it re-processes the container's labels and re-creates the "authenticate" Access Policy.
-6.  **Graceful Deletion**: You stop the `nginx` container.
-    *   DockFlare detects the stop event and marks the rule and its associated Access Application (whether label-derived or UI-overridden) for deletion after the grace period.
-    *   After the grace period, DockFlare removes the DNS record, ingress rule, and Access Application.
+1.  **Start DockFlare**: You run the DockFlare container. It initializes, creates/connects to its tunnel, and starts the reconciled `cloudflared` agent.
+2.  **Label a Container**: You start a new `nginx` container with these labels:
+    *   `dockflare.enable="true"`
+    *   `dockflare.hostname="my-app.example.com"`
+    *   `dockflare.service="http://nginx-container-name:80"`
+    *   `dockflare.access.policy="authenticate"` (Optional initial policy)
+3.  **Automatic Configuration**: DockFlare detects the new container and automatically creates the DNS record, ingress rule, and "authenticate" Access Application. Your service is now live.
+4.  **Add a Manual Rule**: You use the Web UI to add a manual rule for `nas.example.com` pointing to `http://192.168.1.50`, with a "Bypass" Access Policy. DockFlare creates the necessary DNS and ingress rule.
+5.  **Stop the Container**: You stop the `nginx` container. DockFlare marks its rule for deletion after the grace period.
+6.  **Restart the Container**: Before the grace period ends, you start the `nginx` container again. DockFlare detects the start event and cancels the pending deletion, keeping your service online without interruption.
 
-This dynamic process, combining declarative label-based setup with flexible UI overrides for access control, minimizes manual Cloudflare configuration while providing robust management.
+This dynamic process, combining declarative label-based setup with a flexible UI for manual rules and policy overrides, minimizes manual Cloudflare configuration while providing robust and resilient service exposure.
