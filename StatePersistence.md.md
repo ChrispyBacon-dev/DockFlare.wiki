@@ -1,33 +1,40 @@
 # State Persistence
 
-DockFlare maintains an internal state to ensure consistency and manage features like graceful deletion, even across restarts.
+DockFlare maintains an internal state to ensure consistency, manage rules across restarts, and enable powerful features like graceful deletion and UI overrides.
 
-### Purpose of the State File
+### The `state.json` File
 
-DockFlare uses a JSON file (default: `/app/data/state.json`) to store information about:
+DockFlare uses a JSON file, located at `/app/data/state.json` by default, to store a complete picture of its managed world. This is the application's "memory."
 
-1.  **Managed Ingress Rules:** A list of hostnames and their associated service targets that DockFlare is currently managing based on container labels.
-2.  **Deletion Timers:** When a labeled container stops, DockFlare records the rule and the timestamp when its [grace period](UnderstandingGracefulDeletion.md) expires.
-3.  **Associated Container IDs:** Links each managed rule back to the Docker container ID that created it.
+This state file stores critical information for each managed rule, including:
 
-### How it Works
+1.  **Core Rule Definition:** The hostname, path, and service target for each ingress rule.
+2.  **Rule Source:** A flag indicating if the rule was generated from a `docker` container's labels or created `manual`ly through the Web UI.
+3.  **Access Policy Configuration:**
+    *   The ID of any associated Cloudflare Access Application created by DockFlare.
+    *   A **UI Override Flag**, which tells DockFlare if the Access Policy for a rule is being managed by the UI instead of the container's labels. This is the key to making UI-based changes persistent.
+4.  **Graceful Deletion Timers:** When a labeled container stops, DockFlare records when its grace period expires.
+5.  **Associated Docker Information:** For rules created from labels, it links the rule back to the specific Docker container ID.
+6.  **Cloudflare Zone ID:** The specific Cloudflare Zone ID associated with the rule's DNS record.
 
-*   **Writing State:** DockFlare updates the `state.json` file whenever:
-    *   A new rule is successfully added to Cloudflare.
-    *   A rule is marked for deletion (container stopped).
-    *   A rule is successfully deleted from Cloudflare after the grace period.
-*   **Reading State (on Startup):** When DockFlare starts:
-    *   It loads the existing `state.json` file (if it exists).
-    *   It queries the Docker API for currently running containers.
-    *   It queries the Cloudflare API for the current tunnel configuration and DNS records.
-    *   It performs a **reconciliation** process:
-        *   Compares running labeled containers against the state file and Cloudflare. Adds any missing rules found on running containers.
-        *   Checks rules in the state file against running containers. If a container associated with a rule in the state is no longer running, it ensures the rule is marked for deletion or deletes it if the grace period expired while DockFlare was down.
-        *   Compares rules in the state file against Cloudflare's configuration. Removes any rules found in Cloudflare that are *not* in the state file and *not* associated with a currently running labeled container (helping clean up potentially orphaned rules, though this depends on the reconciliation logic details).
+### How State is Used
 
-### Persistence Configuration
+*   **Writing State:** DockFlare updates the `state.json` file whenever a meaningful change occurs:
+    *   A new rule is created (from a container or the UI).
+    *   An Access Policy is modified via the UI.
+    *   A container stops, and its rule is marked for deletion.
+    *   A rule is successfully deleted from Cloudflare after its grace period expires.
+*   **Reading State (on Startup):** When DockFlare starts, a comprehensive **reconciliation** process begins:
+    1.  It loads the `state.json` file to understand the last known-good configuration.
+    2.  It queries the Docker API for all currently running containers and their labels.
+    3.  It compares the "desired state" (from running containers) with the "persisted state" (from `state.json`).
+    4.  It adds any new rules from running containers that aren't in its state.
+    5.  It verifies that rules in its state still correspond to running containers. If a container is gone, it ensures the rule is scheduled for deletion.
+    6.  Crucially, it **respects the UI override flag**, ensuring that even if a container's labels have changed, the UI-defined Access Policy remains in effect.
 
-In the recommended [Docker Compose setup](QuickStartDockerCompose.md), persistence is handled by a named volume:
+### Configuring Persistence
+
+In the recommended [Docker Compose setup](Quick‐Start‐Docker‐Compose.md), persistence is handled by a named volume. This is essential for proper operation.
 
 ```yaml
 services:
@@ -36,23 +43,21 @@ services:
     volumes:
       # Mounts the 'dockflare_data' volume to /app/data inside the container
       - dockflare_data:/app/data
-      # ... other volumes ...
 
 volumes:
-  # Defines the named volume managed by Docker
+  # Defines the named volume, which Docker manages and preserves
   dockflare_data:
+    name: dockflare_data
 ```
 
-This ensures that the `state.json` file within `/app/data` inside the container survives container restarts and updates.
-
-If you are *not* using the volume mount, the state file will be ephemeral and lost whenever the container is removed. This means DockFlare will lose track of deletion timers and will need to fully reconcile its state from running containers and Cloudflare on every restart.
+Without a persistent volume, the `state.json` file will be ephemeral and lost every time the container is recreated. **This is not recommended**, as DockFlare would lose track of deletion timers, manual rules, and all UI overrides.
 
 ### Resetting State
 
-If you encounter persistent issues or want a completely fresh start (e.g., after major configuration changes or when [Switching Between Modes](SwitchingBetweenModes.md)), you might need to reset the state. You can do this by:
+If you encounter persistent issues or want a completely fresh start, you might need to reset the state.
 
-1.  Stopping the DockFlare container (`docker stop dockflare`).
-2.  Removing the persistent volume (`docker volume rm dockflare_data`). **Warning:** This deletes the `state.json` file.
-3.  Restarting the DockFlare container (`docker compose up -d`).
+1.  Stop the DockFlare container (`docker compose down`).
+2.  Remove the persistent volume (`docker volume rm dockflare_data`). **Warning: This permanently deletes `state.json` and all manual rules and UI overrides.**
+3.  Restart the DockFlare container (`docker compose up -d`).
 
-DockFlare will then start with no prior state and rebuild it based on currently running containers and Cloudflare configuration.
+DockFlare will then start with a clean slate and rebuild its state based entirely on the currently running, labeled containers.
