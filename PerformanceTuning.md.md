@@ -1,30 +1,44 @@
-# Performance Tuning
+# Performance & Scalability
 
-DockFlare includes features designed to optimize its performance, especially during startup and when managing a large number of ingress rules, and to avoid hitting Cloudflare API rate limits.
+DockFlare includes several features designed to ensure it runs efficiently, provides a responsive user experience, and respects Cloudflare API rate limits, especially in environments with many containers.
 
-### 1. Concurrent DNS Operation Limiting
+---
 
-*   **Problem:** When DockFlare starts or detects many container changes simultaneously, it might try to create or delete numerous DNS records at once. The Cloudflare API has rate limits, and excessive concurrent requests can lead to errors.
-*   **Solution:** DockFlare limits the number of DNS operations (create/delete CNAME records) that can run in parallel.
+### 1. API Rate Limit Protection
+
+These features are designed to minimize unnecessary API calls and prevent errors from Cloudflare.
+
+#### Concurrent Operation Limiting
+*   **Problem:** When many containers start or stop at once, DockFlare could try to create or delete numerous DNS records simultaneously, potentially hitting Cloudflare's API rate limits.
+*   **Solution:** DockFlare uses a semaphore to limit the number of DNS operations that can run in parallel.
 *   **Configuration:**
-    *   **`MAX_CONCURRENT_DNS_OPS`**: [Environment variable](EnvironmentVariables.md) controlling the maximum number of simultaneous DNS operations.
-    *   **Default:** `3`
-    *   **Tuning:** If you encounter rate-limiting errors (often HTTP 429 errors in logs) during busy periods, you might consider *decreasing* this value (e.g., to `2` or `1`). If you have a high API limit and want faster updates for many records, you *might* cautiously increase it, but the default is generally safe.
+    *   **`MAX_CONCURRENT_DNS_OPS`**: The [environment variable](EnvironmentVariables.md) controlling the maximum number of simultaneous DNS operations.
+    *   **Default:** `3`. You can cautiously increase this if you have high API limits or decrease it to `1` or `2` if you encounter rate-limiting errors.
 
-### 2. Batched DNS Processing (Reconciliation)
+#### Intelligent Configuration Updates
+*   **Problem:** Pushing the entire tunnel configuration to Cloudflare on every minor change is inefficient.
+*   **Solution:** Before sending an update, DockFlare generates a "fingerprint" of its desired ingress rule configuration and compares it to the fingerprint of the configuration currently live on Cloudflare. An API `PUT` request is **only** sent if a change is actually detected.
+*   **Benefit:** This drastically reduces API traffic and speeds up operations, as no updates are sent if the state is already consistent.
 
-*   **Problem:** During startup reconciliation (comparing Docker state, saved state, and Cloudflare state), processing potentially hundreds of DNS records sequentially can be slow, and processing them all concurrently risks rate limiting (addressed by `MAX_CONCURRENT_DNS_OPS`).
-*   **Solution:** DockFlare processes DNS records that need checking or updating during reconciliation in smaller batches. This provides progress feedback and spreads the load.
+#### API Call Caching
+*   **Problem:** Repeatedly asking for the same information, like a Zone ID for a domain, is redundant.
+*   **Solution:** DockFlare caches frequently requested, non-volatile information (like Zone IDs) in memory for a short period.
+*   **Benefit:** This reduces latency and the number of `GET` requests made to the Cloudflare API.
+
+---
+
+### 2. Efficient Startup & Reconciliation
+
+These features ensure the application starts quickly and handles large numbers of containers without getting bogged down.
+
+#### Batched Initial Scan
+*   **Problem:** On startup, scanning hundreds of containers sequentially can be slow.
+*   **Solution:** DockFlare processes the initial list of containers in small batches. This allows the application to remain responsive and provide progress feedback in the UI during a large initial scan.
 *   **Configuration:**
-    *   **`RECONCILIATION_BATCH_SIZE`**: [Environment variable](EnvironmentVariables.md) controlling how many DNS records are processed in each batch during startup reconciliation.
-    *   **Default:** `3`
-    *   **Tuning:** This value interacts with `MAX_CONCURRENT_DNS_OPS`. A smaller batch size provides more granular progress updates in the UI/logs. Larger batches might slightly speed up reconciliation if rate limits aren't a concern, but the default is usually adequate.
-*   **Feedback:** The Web UI often shows progress indicators during this batched reconciliation phase (e.g., "Reconciling DNS: Batch 5/20").
+    *   **`RECONCILIATION_BATCH_SIZE`**: The [environment variable](EnvironmentVariables.md) controlling how many containers are processed in each batch during the startup scan.
+    *   **Default:** `5`.
 
-### 3. Asynchronous Initialization
-
-*   **Problem:** Initializing connections, checking the tunnel, potentially starting the agent, and performing reconciliation can take time, especially on slower systems or networks. Waiting for all this before the UI is available can be inconvenient.
-*   **Solution:** DockFlare's Web UI becomes available relatively quickly, even while background initialization and reconciliation tasks are still running.
-*   **Feedback:** The UI provides status indicators (e.g., "Initializing", "Reconciling", "Running") to show the current state of the application. You can access logs even while initialization is in progress.
-
-These optimizations aim to make DockFlare robust and efficient, particularly in environments with many containers or frequent changes, while respecting Cloudflare API limits.
+#### Asynchronous Initialization
+*   **Problem:** Waiting for all initialization tasks (connecting to APIs, scanning containers, reconciling state) to complete before the UI is available can be inconvenient.
+*   **Solution:** DockFlare's Web UI starts almost immediately, while the more intensive initialization and reconciliation tasks run in a background thread.
+*   **Benefit:** You can access the UI and see live logs right away, with status indicators showing the current state of the application (e.g., "Initializing", "Initial container scan...", "Running").
