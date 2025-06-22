@@ -34,7 +34,7 @@ This state file stores critical information for each managed rule, including:
 
 ### Configuring Persistence
 
-In the recommended [Docker Compose setup](Quick-Start-Docker-Compose.md), persistence is handled by a named volume. This is essential for proper operation.
+In the recommended [Docker Compose setup](https://github.com/ChrispyBacon-dev/DockFlare/wiki/Quick%E2%80%90Start%E2%80%90Docker%E2%80%90Compose.md), persistence is handled by a named volume. This is essential for proper operation.
 
 ```yaml
 services:
