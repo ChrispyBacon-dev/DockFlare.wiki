@@ -7,7 +7,7 @@ Docker labels are the primary mechanism for instructing DockFlare which containe
 DockFlare looks for labels starting with a specific prefix.
 
 *   **Default Prefix:** `dockflare.`
-*   **Custom Prefix:** You can change this using the `LABEL_PREFIX` [environment variable](Environment-Variables.md).
+*   **Custom Prefix:** You can change this using the `LABEL_PREFIX` [environment variable](EnvironmentVariables.md).
 
 In the examples below, the default prefix `dockflare.` is used. If you set a custom prefix (e.g., `LABEL_PREFIX=cf.ingress`), replace `dockflare.` with `cf.ingress.` in your labels. Note that the trailing dot is handled automatically.
 
