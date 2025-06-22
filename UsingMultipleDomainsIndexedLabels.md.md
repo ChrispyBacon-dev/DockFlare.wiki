@@ -1,24 +1,24 @@
 # Using Multiple Domains (Indexed Labels)
 
-DockFlare allows you to expose multiple hostnames, potentially with different configurations (like target services or zones), from a *single* container. This is achieved using indexed labels.
+DockFlare allows you to expose multiple hostnames from a *single* container, each with its own unique path, service target, or access policy. This powerful feature is enabled by indexed labels.
 
 ### Labeling Strategy
 
-Instead of using simple labels like `cloudflare.tunnel.hostname`, you append an index number (starting from `0`) before the key:
+Instead of using simple labels like `dockflare.hostname`, you append an index number (starting from `0`) before the key:
 
-*   `cloudflare.tunnel.0.hostname`
-*   `cloudflare.tunnel.0.service`
-*   `cloudflare.tunnel.1.hostname`
-*   `cloudflare.tunnel.1.service`
-*   etc.
+*   `dockflare.0.hostname`
+*   `dockflare.0.service`
+*   `dockflare.1.hostname`
+*   `dockflare.1.service`
+*   ...and so on for every setting.
 
-Each index (`0`, `1`, `2`, ...) represents a distinct ingress rule configuration. You still need a single `cloudflare.tunnel.enable="true"` label to activate DockFlare for the container.
+Each index (`0`, `1`, `2`, ...) represents a distinct ingress rule. You still only need a single `dockflare.enable="true"` label to activate DockFlare for the container.
 
-**Important:** Index numbers *must* be sequential starting from `0` (e.g., `0`, `1`, `2`). If DockFlare encounters a gap in the sequence (e.g., `0` and `2` but no `1`), it will stop processing indices for that container after the last sequential one found.
+**Important:** Index numbers *must* be sequential starting from `0`. If DockFlare finds labels for index `0` and `2` but not `1`, it will stop processing after index `0`.
 
 ### Example `docker-compose.yml`
 
-This example exposes multiple hostnames from a single `multi-service` container.
+This example uses a single container to expose a public website, a secure API on the same domain but a different path, and a status page on a completely different domain.
 
 ```yaml
 version: '3.8'
@@ -30,72 +30,58 @@ services:
     networks:
       - cloudflare-net
 
-  # A single container exposing multiple services/hostnames
-  multi-service:
-    image: traefik/whoami # Simple service that shows request info
-    container_name: multi-service-app
+  # A single container exposing multiple rules
+  multi-app-gateway:
+    image: traefik/whoami # A simple service that echoes request info
+    container_name: multi-app-gateway
     restart: unless-stopped
     networks:
       - cloudflare-net
     labels:
-      # --- DockFlare Labels ---
-      # 1. Enable DockFlare management for this container (only needed once)
-      - "cloudflare.tunnel.enable=true"
+      # 1. Enable DockFlare for this container (only needed once)
+      - "dockflare.enable=true"
 
-      # --- Configuration for Index 0 ---
-      # Public hostname 1 (in default zone)
-      - "cloudflare.tunnel.0.hostname=app1.example.com"
-      # Target service for hostname 1 (assuming the service listens on port 80)
-      - "cloudflare.tunnel.0.service=http://multi-service:80"
-      # Optional: Disable TLS verification for this specific rule
-      - "cloudflare.tunnel.0.no_tls_verify=true"
+      # --- Rule 0: The main public website ---
+      - "dockflare.0.hostname=www.example.com"
+      - "dockflare.0.service=http://multi-app-gateway:80"
+      # This rule is public by default as no access.policy is set.
 
-      # --- Configuration for Index 1 ---
-      # Public hostname 2 (in default zone)
-      - "cloudflare.tunnel.1.hostname=status.example.com"
-      # Target service for hostname 2 (could be the same or different port/protocol)
-      - "cloudflare.tunnel.1.service=http://multi-service:80"
+      # --- Rule 1: The secure API on a specific path ---
+      - "dockflare.1.hostname=www.example.com"
+      - "dockflare.1.path=/api"
+      - "dockflare.1.service=http://multi-app-gateway:80"
+      - "dockflare.1.access.policy=authenticate" # API requires login
 
-      # --- Configuration for Index 2 ---
-      # Public hostname 3 (in a *different* zone)
-      - "cloudflare.tunnel.2.hostname=api.otherdomain.org"
-      # Target service for hostname 3
-      - "cloudflare.tunnel.2.service=http://multi-service:80"
-      # Specify the zone for this hostname explicitly
-      - "cloudflare.tunnel.2.zonename=otherdomain.org"
-
-volumes:
-  dockflare_data:
-
-networks:
-  cloudflare-net:
+      # --- Rule 2: A status page on a different domain ---
+      - "dockflare.2.hostname=status.other-domain.org"
+      - "dockflare.2.service=http://multi-app-gateway:80"
+      - "dockflare.2.zonename=other-domain.org" # Specify the correct zone
+      - "dockflare.2.access.policy=bypass" # Explicitly public
 ```
 
 ### Explanation
 
-*   **`cloudflare.tunnel.enable="true"`**: Activates DockFlare for the `multi-service` container.
-*   **Index `0`**: Configures `app1.example.com` to point to `http://multi-service:80` within the default zone (specified by `CF_ZONE_ID`). It also disables TLS verification for the backend connection for this rule only.
-*   **Index `1`**: Configures `status.example.com` to point to the same `http://multi-service:80`, also within the default zone.
-*   **Index `2`**: Configures `api.otherdomain.org` to point to `http://multi-service:80`, but explicitly specifies that this hostname belongs to the `otherdomain.org` zone using `cloudflare.tunnel.2.zonename`. DockFlare will look up the Zone ID for `otherdomain.org` and create the DNS record there.
+*   **`dockflare.enable="true"`**: Activates DockFlare for the `multi-app-gateway` container.
+*   **Index `0`**: Configures `www.example.com` to be publicly accessible and handled by the backend service.
+*   **Index `1`**: Configures `www.example.com/api` to point to the same backend service, but this endpoint is protected by a Cloudflare Access policy that requires authentication.
+*   **Index `2`**: Configures `status.other-domain.org` to be handled by the same container but specifies that its DNS record belongs in the `other-domain.org` zone. It is made explicitly public with a `bypass` policy.
 
 This feature is powerful for:
-*   Exposing different API versions or frontends from the same application container under different subdomains.
-*   Managing services across multiple domains you own within Cloudflare.
-*   Applying different settings (like `no_tls_verify`) per hostname.
-```
+*   Exposing a web application and its secure API from the same container.
+*   Managing services across multiple domains you own.
+*   Applying different security policies or TLS settings to different paths on the same hostname.
 
 ---
 
-**13. Create file `Using-Wildcard-Domains.md`**
+### New Wiki Page: `Using-Wildcard-Domains.md`
 
-```markdown
 # Using Wildcard Domains
 
-DockFlare supports the use of wildcard hostnames (e.g., `*.example.com`) in your container labels. This allows you to route all traffic for any subdomain of a given domain through the Cloudflare Tunnel to a specific service, unless a more specific subdomain rule exists.
+DockFlare supports the use of wildcard hostnames (e.g., `*.example.com`) in your container labels. This allows you to route all traffic for any subdomain to a specific service, which is especially useful for multi-tenant applications or as a "catch-all" router.
 
 ### Labeling Strategy
 
-You use the standard `cloudflare.tunnel.hostname` label (or indexed versions like `cloudflare.tunnel.0.hostname`) but provide a wildcard hostname.
+You use the standard `dockflare.hostname` label but provide a wildcard hostname as the value.
 
 ### Example `docker-compose.yml`
 
@@ -111,56 +97,41 @@ services:
     networks:
       - cloudflare-net
 
-  # A service that will handle all requests to *.apps.example.com
+  # This service will handle all requests to *.apps.example.com
   wildcard-handler:
-    image: traefik/whoami # Example service
-    container_name: wildcard-service
+    image: traefik/whoami # An example service that can show what hostname it received
+    container_name: wildcard-handler
     restart: unless-stopped
     networks:
       - cloudflare-net
     labels:
       # --- DockFlare Labels ---
-      - "cloudflare.tunnel.enable=true"
+      - "dockflare.enable=true"
 
-      # Define the wildcard hostname
-      # This will match anything.apps.example.com, test.apps.example.com, etc.
-      - "cloudflare.tunnel.hostname=*.apps.example.com"
+      # Define the wildcard hostname. This will match anything.apps.example.com.
+      - "dockflare.hostname=*.apps.example.com"
 
-      # Define the target service for all matching subdomains
-      - "cloudflare.tunnel.service=http://wildcard-handler:80"
-
-      # Optional: Specify the zone if 'apps.example.com' or 'example.com' isn't the default
-      # - "cloudflare.tunnel.zonename=example.com"
-
-      # Optional: Disable TLS verification if needed
-      # - "cloudflare.tunnel.no_tls_verify=true"
-
-volumes:
-  dockflare_data:
-
-networks:
-  cloudflare-net:
+      # Define the single target service for all matching subdomains
+      - "dockflare.service=http://wildcard-handler:80"
 ```
 
 ### Explanation
 
-*   **`cloudflare.tunnel.hostname="*.apps.example.com"`**: This tells DockFlare to configure the Cloudflare Tunnel to route requests for *any* subdomain directly under `apps.example.com` (e.g., `test.apps.example.com`, `user1.apps.example.com`, but *not* `www.test.apps.example.com`) to the specified service.
-*   **`cloudflare.tunnel.service="http://wildcard-handler:80"`**: All traffic matching the wildcard hostname will be forwarded to port 80 of the `wildcard-handler` container.
+*   **`dockflare.hostname="*.apps.example.com"`**: This tells DockFlare to configure the Cloudflare Tunnel to route requests for *any* immediate subdomain of `apps.example.com` (e.g., `test.apps.example.com`, `user1.apps.example.com`, but *not* `www.test.apps.example.com`) to the specified service.
+*   **`dockflare.service="http://wildcard-handler:80"`**: All traffic matching the wildcard hostname will be forwarded to the `wildcard-handler` container.
 
-### Use Cases
+### Wildcards and Access Policies
 
-*   **Multi-tenant Applications:** Where each tenant might get a unique subdomain (`tenant1.apps.example.com`, `tenant2.apps.example.com`), all potentially handled by the same backend application instance (which then internally routes based on the hostname).
-*   **Development Environments:** Quickly expose dynamically generated preview environments under different subdomains.
-*   **Catch-all Routing:** Provide a default backend for any subdomain under a specific domain that doesn't have a more specific rule defined.
+You can apply an Access Policy to a wildcard rule just like any other rule. For example, adding `dockflare.access.policy="authenticate"` would protect all subdomains.
 
-### Precedence
+### Rule Precedence
 
-Cloudflare Tunnel rules follow specificity. If you have both a wildcard rule and a specific subdomain rule defined (either via DockFlare labels on the same or different containers, or manually in Cloudflare):
+Cloudflare Tunnels prioritize more specific rules over wildcards. This allows you to override the wildcard for specific subdomains. For example, if you have two containers:
 
-*   Rule for `*.example.com` -> service A
-*   Rule for `specific.example.com` -> service B
+1.  **Container A (Wildcard):** `dockflare.hostname="*.example.com"`
+2.  **Container B (Specific):** `dockflare.hostname="specific.example.com"`
 
-Requests to `specific.example.com` will be routed to **service B**.
-Requests to `another.example.com` (or any other subdomain) will be routed to **service A**.
+*   A request to `specific.example.com` will be routed to **Container B**.
+*   A request to `another.example.com` will be caught by the wildcard and routed to **Container A**.
 
-DockFlare will manage the DNS record creation (`CNAME` for `*.apps.example.com`) and the tunnel ingress configuration accordingly.
+This makes wildcard routing a flexible and powerful tool for managing dynamic environments.
