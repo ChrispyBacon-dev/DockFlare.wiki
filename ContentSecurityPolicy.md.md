@@ -1,19 +1,18 @@
 # Content Security Policy (CSP)
 
-DockFlare's Web UI implements a Content Security Policy (CSP).
+DockFlare's Web UI includes a Content Security Policy (CSP) to enhance its security and ensure compatibility with modern deployment practices.
 
 ### What is CSP?
 
-Content Security Policy is an added layer of security that helps to detect and mitigate certain types of attacks, including Cross-Site Scripting (XSS) and data injection attacks. It works by specifying the domains that the browser should consider to be valid sources of executable scripts, stylesheets, images, etc.
+Content Security Policy is a standard security feature that tells a web browser which sources of content (like scripts, styles, and images) are trusted and can be loaded. It acts as a defense against common web attacks like Cross-Site Scripting (XSS) by preventing the browser from loading malicious assets.
 
-### Why is it included in DockFlare?
+### Why does DockFlare use it?
 
-1.  **Security:** It enhances the security of the Web UI itself by restricting where resources (like JavaScript, CSS) can be loaded from, reducing the risk of malicious content injection if any vulnerabilities were ever present.
-2.  **Reverse Proxy Compatibility:** Modern web applications, especially those served behind reverse proxies, often need proper CSP headers to function correctly. Including a sensible default CSP helps ensure the DockFlare Web UI works reliably in various deployment scenarios, including those involving proxies like Nginx, Traefik, or Caddy. It helps prevent issues where a proxy might interfere with resource loading if CSP headers are missing or too restrictive.
-3.  **Best Practice:** Implementing CSP is considered a good security practice for web applications.
+1.  **To Secure the Web UI:** The primary reason is to protect the user interface itself. The CSP locks down the UI so that it can only load its own trusted JavaScript and CSS files, mitigating the risk of injected, malicious code.
+2.  **To Ensure Reverse Proxy Compatibility:** Many modern reverse proxies (like Nginx, Traefik, or Caddy) operate more securely when the applications behind them serve proper security headers. By including a well-configured CSP, DockFlare ensures its UI works smoothly and reliably out-of-the-box in these common setups.
+3.  **To Follow Best Practices:** Implementing a CSP is a recommended security practice for any web application.
 
-### Implications
+### What This Means For You
 
-*   For most users, the built-in CSP should be transparent and require no specific action.
-*   If you are accessing the DockFlare Web UI through a particularly restrictive reverse proxy or network environment that modifies or adds its own strict CSP headers, you might need to adjust the proxy's configuration to allow the resources required by the DockFlare UI (typically loaded from the same origin). The specifics depend heavily on your proxy setup.
-*   The primary goal is to ensure that all necessary JavaScript and CSS for the UI can load correctly from the DockFlare server itself.
+*   **For most users, this feature is completely transparent.** You do not need to do anything, and it simply makes the application more secure.
+*   **If you use a reverse proxy,** the built-in CSP is designed to work correctly. However, if your proxy is configured to *add its own, more restrictive* CSP headers, you may need to adjust your proxy's configuration to ensure it doesn't block the UI's essential resources, which are all loaded from the same origin as the UI itself.
