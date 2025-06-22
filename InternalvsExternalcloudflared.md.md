@@ -66,4 +66,4 @@ In this mode, you manage the `cloudflared` agent yourself, and DockFlare acts pu
     *   You have a specific reason to manage the `cloudflared` agent's lifecycle separately from DockFlare.
 
 ### See Also:
-*   [External `cloudflared` Mode](External-cloudflared-Mode.md) for detailed setup instructions.
+*   [External `cloudflared` Mode](ExternalcloudflaredMode.md) for detailed setup instructions.
