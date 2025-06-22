@@ -8,74 +8,96 @@ Create a file named `docker-compose.yml` with the following content. This define
 
    ```yaml
    version: '3.8'
+
    services:
      dockflare:
        image: alplat/dockflare:stable
        container_name: dockflare
        restart: unless-stopped
+       # The Web UI port. You can change the host port if 5000 is in use.
        ports:
-         - "5000:5000"  # Web UI port
+         - "5000:5000"
+       # This file contains your Cloudflare credentials and settings.
        env_file:
-         - .env  # Load environment variables from .env file
+         - .env
        environment:
-         - STATE_FILE_PATH=/app/data/state.json
-         - TZ=Europe/Zurich  # Set your timezone here  
+         # Set your local timezone to see correct timestamps in the logs.
+         - TZ=Europe/Zurich
        volumes:
-         - /var/run/docker.sock:/var/run/docker.sock:ro  # Required to monitor Docker events
-         - dockflare_data:/app/data  # Persistent storage for state
+         # Required to monitor Docker start/stop events.
+         - /var/run/docker.sock:/var/run/docker.sock:ro
+         # Persistent storage for state.json, which holds manual rules and UI overrides.
+         - dockflare_data:/app/data
        networks:
-         - cloudflare-net  # Network for communication with cloudflared agent
-       labels: # Optional keep in mind to set access policy
-         - cloudflare.tunnel.enable=true
-         - cloudflare.tunnel.hostname=dockflare.yourdomain.tld # update your domain 
-         - cloudflare.tunnel.service=http://dockflare:5000 
+         # This is the network DockFlare uses to communicate with the managed
+         # cloudflared agent and any other services you want to expose.
+         - cloudflare-net
+       # Optional: Expose the DockFlare UI itself through the tunnel.
+       # Remember to configure an Access Policy to secure it!
+       labels:
+         - "dockflare.enable=true"
+         - "dockflare.hostname=dockflare.yourdomain.tld" # <-- Update with your domain
+         - "dockflare.service=http://dockflare:5000"
+         - "dockflare.access.policy=authenticate" # <-- Example: secure with Cloudflare Access
+
    volumes:
      dockflare_data:
+       name: dockflare_data
+
    networks:
      cloudflare-net:
-      name: cloudflare-net
+       name: cloudflare-net
    ```
+   **Note:** The `labels` on the `dockflare` service are optional but recommended. They demonstrate how to expose a service—in this case, the DockFlare UI itself. Make sure to choose a secure `access.policy` if you use them.
 
 ### 2. Create `.env` File
 
-Create a file named `.env` in the same directory as your `docker-compose.yml`. This file stores your sensitive credentials and configuration settings. **Replace the placeholder values with your actual Cloudflare details.**
+Create a file named `.env` in the same directory. This file stores your sensitive credentials and configuration settings.
+
+**Replace the placeholder values with your actual Cloudflare details.**
 
    ```dotenv
-   # Cloudflare API Token (REQUIRED)
+   # --- Required Settings ---
+
+   # Cloudflare API Token with necessary permissions (see Prerequisites).
    CF_API_TOKEN=your_cloudflare_api_token
-   # Cloudflare Account ID (REQUIRED) - dash.cloudflare.com/ACCOUNT_ID
+
+   # Your Cloudflare Account ID (found on your main Cloudflare dashboard).
    CF_ACCOUNT_ID=your_cloudflare_account_id
-   # Cloudflare Zone ID (REQUIRED)
+
+   # The Zone ID for the domain you want to use.
    CF_ZONE_ID=your_cloudflare_zone_id
-   # Tunnel Name (REQUIRED only when NOT using external cloudflared)
-   TUNNEL_NAME=DockFlare
-   # Use External Cloudflared (OPTIONAL)
-   USE_EXTERNAL_CLOUDFLARED=false
-   # External Tunnel ID (REQUIRED if USE_EXTERNAL_CLOUDFLARED=true) 
-   EXTERNAL_TUNNEL_ID=6ff42ae2-765d-4adf-befc-ca51f8e4e688 # Example Tunnel ID format
-   # Docker Network Name (internal cloudflared mode)
+
+   # --- Tunnel Configuration (Managed Mode) ---
+
+   # A name for the tunnel DockFlare will create and manage.
+   TUNNEL_NAME=dockflare-tunnel
+
+   # The name of the Docker network for the managed cloudflared agent.
+   # This MUST match the network in your docker-compose.yml.
    CLOUDFLARED_NETWORK_NAME=cloudflare-net
-   # Label Prefix for Docker Containers
-   LABEL_PREFIX=cloudflare.tunnel
-   # Grace Period for Rule Deletion (seconds, default: 1h)
-   GRACE_PERIOD_SECONDS=6000
-   # Cleanup Interval (seconds)
+
+   # --- Optional Settings ---
+
+   # The label prefix DockFlare looks for. Defaults to "dockflare.".
+   # Set to "cloudflare.tunnel" for legacy compatibility if needed.
+   # LABEL_PREFIX=dockflare.
+
+   # Grace period in seconds before a rule is deleted after a container stops.
+   GRACE_PERIOD_SECONDS=3600
+
+   # You generally do not need to change the settings below this line.
+   # ----------------------------------------------------------------
    CLEANUP_INTERVAL_SECONDS=300
-   # Agent Status Update Interval (seconds)
    AGENT_STATUS_UPDATE_INTERVAL_SECONDS=10
-   # Scan All Docker Networks (default: false)
    SCAN_ALL_NETWORKS=false
-   # Max Concurrent DNS Operations (default: 3)
    MAX_CONCURRENT_DNS_OPS=3
-   # Reconciliation Batch Size (default: 3)
    RECONCILIATION_BATCH_SIZE=3
-   # Trusted Proxies (IPs/CIDR ranges)
-   # TRUSTED_PROXIES=172.16.0.0/12,192.168.0.0/16
-   # Default TLS Verification Setting (skip verification) (default: false)
+   # For advanced proxy setups, e.g. TRUSTED_PROXIES=172.16.0.0/12
+   # TRUSTED_PROXIES=
    DEFAULT_NO_TLS_VERIFY=false
    STATE_FILE_PATH=/app/data/state.json
-```
-
+   ```
 **Important:** Ensure the `.env` file is protected and not committed to public repositories.
 
 ### 3. Run DockFlare
@@ -87,15 +109,17 @@ docker compose up -d
 ```
 
 This command will:
-*   Pull the `alplat/dockflare:stable` image (if not already present).
-*   Create the `cloudflare-net` network.
-*   Create the `dockflare_data` volume.
+*   Pull the `alplat/dockflare:stable` image.
+*   Create the `cloudflare-net` network if it doesn't exist.
+*   Create the `dockflare_data` volume for persistent state.
 *   Start the `dockflare` container in detached mode (`-d`).
 
-DockFlare will now start, connect to Cloudflare, create/verify the specified tunnel (`TUNNEL_NAME`), start the associated `cloudflared` agent container, and begin listening for Docker events.
+DockFlare will now start up. In the background, it will:
+1. Connect to Cloudflare and create (or find) the tunnel named `dockflare-tunnel`.
+2. Create and start a new container named `cloudflared-agent-dockflare-tunnel`.
+3. Begin listening for other containers on your system with the `dockflare.enable="true"` label.
 
 ### Next Steps
 
-*   [Access the Web UI](AccessingtheWebUI.md) to monitor DockFlare's status.
-*   Learn how to [Label Your Containers](ContainerLabels.md) to expose them through the tunnel.
-```
+*   [Access the Web UI](Accessing-the-Web-UI.md) to monitor DockFlare's status.
+*   Learn how to [Label Your Containers](Container-Labels.md) to expose them through the tunnel.
