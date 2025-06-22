@@ -1,53 +1,69 @@
 # Internal vs External `cloudflared` Mode
 
-DockFlare can operate in two distinct modes regarding the `cloudflared` agent (the software that establishes the connection to Cloudflare's edge):
+DockFlare can operate in two distinct modes regarding the `cloudflared` agent—the software that establishes the secure connection to Cloudflare's edge network.
 
-### 1. Internal Mode (Default)
+---
 
-*   **How it works:** DockFlare takes full responsibility for the `cloudflared` agent lifecycle.
-    *   It creates a Cloudflare Tunnel resource using the `TUNNEL_NAME` you provide.
-    *   It retrieves the tunnel's unique credentials (Tunnel Token).
-    *   It deploys and manages a dedicated `cloudflared` Docker container (named `cloudflared-agent-<your-tunnel-name>`). This container uses the retrieved token to connect to Cloudflare.
-    *   DockFlare ensures this agent container is running and restarts it if necessary.
-    *   DockFlare configures ingress rules directly on the tunnel it manages.
+### 1. Internal Mode (Default & Recommended)
+
+In this mode, DockFlare takes full responsibility for the `cloudflared` agent's entire lifecycle. It provides a "batteries-included" experience.
+
+*   **How it Works:**
+    1.  DockFlare creates a Cloudflare Tunnel resource on your account using the `TUNNEL_NAME` you provide.
+    2.  It securely retrieves that tunnel's unique credentials (the Tunnel Token).
+    3.  It deploys and runs a dedicated `cloudflared` Docker container, passing it the token to establish the connection.
+    4.  **Crucially, DockFlare continuously reconciles this agent.** On startup, it checks if the agent's configuration (like its network or image version) matches your `.env` settings and automatically recreates it if there's a mismatch. This ensures your configuration changes are always applied.
+    5.  DockFlare then manages the ingress rules for this tunnel.
+
 *   **Configuration:**
-    *   `USE_EXTERNAL_CLOUDFLARED=false` (or omitted, as this is the default).
+    *   `USE_EXTERNAL_CLOUDFLARED=false` (or simply omit the variable).
     *   `TUNNEL_NAME` environment variable is **required**.
+
 *   **Pros:**
-    *   Simplest setup: DockFlare handles everything tunnel-related.
-    *   Self-contained: No need to manage a separate `cloudflared` instance.
+    *   **Easiest Setup:** The simplest way to get started. DockFlare handles everything.
+    *   **Self-Contained & Automated:** No need to manually manage a separate `cloudflared` instance or worry about configuration drift.
+
 *   **Cons:**
-    *   Creates a dedicated tunnel just for DockFlare's managed services. May not be ideal if you already have existing tunnels you want to reuse.
+    *   Creates a dedicated tunnel for DockFlare's services. If you have complex, pre-existing tunnel setups, External Mode might be a better fit.
+
+---
 
 ### 2. External Mode
 
-*   **How it works:** You manage the `cloudflared` agent yourself, and DockFlare only handles the configuration *within* that existing tunnel.
-    *   You must have an existing Cloudflare Tunnel created (either manually via the dashboard or using `cloudflared` commands).
-    *   You must run the `cloudflared` agent yourself (as a service, another Docker container, etc.) and ensure it's connected to Cloudflare using your tunnel's credentials.
-    *   DockFlare connects to the Cloudflare API and modifies the configuration (ingress rules) and associated DNS records for the *existing* tunnel you specify.
-    *   DockFlare **does not** create a tunnel or run the `cloudflared` agent container itself.
-*   **Configuration:**
-    *   `USE_EXTERNAL_CLOUDFLARED=true` environment variable is **required**.
-    *   `EXTERNAL_TUNNEL_ID` environment variable is **required**. You need to provide the UUID of your existing tunnel. See [Finding Your Tunnel ID](ExternalcloudflaredMode.md#finding-your-tunnel-id).
-    *   `TUNNEL_NAME` environment variable is **ignored**.
-*   **Pros:**
-    *   Allows integration with existing `cloudflared` setups.
-    *   Enables sharing a single tunnel across multiple applications or controllers.
-    *   Gives you more control over the `cloudflared` agent's deployment and configuration.
-*   **Cons:**
-    *   Requires more setup: You are responsible for creating the tunnel and running the agent correctly.
-    *   Requires finding and providing the `EXTERNAL_TUNNEL_ID`.
+In this mode, you manage the `cloudflared` agent yourself, and DockFlare acts purely as a configuration controller for that existing tunnel.
 
-### Choosing the Right Mode
+*   **How it Works:**
+    1.  You must have an existing Cloudflare Tunnel already created.
+    2.  You are responsible for running the `cloudflared` agent process (e.g., as a system service or another Docker container) and keeping it connected to Cloudflare.
+    3.  DockFlare uses the Cloudflare API to add, update, and remove ingress rules and DNS records for the **existing tunnel you specify**.
+    4.  DockFlare **does not** create a tunnel or manage any `cloudflared` agent container itself.
+
+*   **Configuration:**
+    *   `USE_EXTERNAL_CLOUDFLARED=true` is **required**.
+    *   `EXTERNAL_TUNNEL_ID` is **required**. You must provide the UUID of your existing tunnel.
+    *   `TUNNEL_NAME` is **ignored**.
+
+*   **Pros:**
+    *   Allows integration with pre-existing `cloudflared` deployments.
+    *   Enables sharing a single tunnel across multiple applications or controllers.
+    *   Gives you full, manual control over the `cloudflared` agent's deployment.
+
+*   **Cons:**
+    *   **More Complex Setup:** You are responsible for the tunnel and agent's operational state.
+    *   Requires you to find and provide the `EXTERNAL_TUNNEL_ID`.
+
+---
+
+### Which Mode Should You Choose?
 
 *   **Use Internal Mode if:**
-    *   You are new to Cloudflare Tunnels and want the easiest setup.
-    *   You want DockFlare to manage the entire tunnel lifecycle for the services it exposes.
-*   **Use External Mode if:**
-    *   You already have a `cloudflared` tunnel running for other purposes and want DockFlare to add rules to it.
-    *   You prefer to manage the `cloudflared` agent deployment separately.
-    *   You need fine-grained control over the `cloudflared` agent's parameters.
+    *   You are new to Cloudflare Tunnels and want the easiest, most automated setup.
+    *   You want a dedicated, self-managing tunnel for the services DockFlare exposes.
+    *   **This is the recommended mode for most users.**
 
-See also:
-*   [External `cloudflared` Mode](ExternalcloudflaredMode.md) for setup details.
-*   [Switching Between Modes](SwitchingBetweenModes.md) for migration steps.
+*   **Use External Mode if:**
+    *   You are an advanced user with an existing `cloudflared` tunnel you want to integrate with.
+    *   You have a specific reason to manage the `cloudflared` agent's lifecycle separately from DockFlare.
+
+### See Also:
+*   [External `cloudflared` Mode](External-cloudflared-Mode.md) for detailed setup instructions.
