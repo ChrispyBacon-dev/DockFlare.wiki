@@ -33,4 +33,4 @@ The grace period is a crucial feature for stability and resilience:
 
 ### Forcing Deletion
 
-If you need to remove a rule immediately and bypass the grace period, you can use the **"Force Delete"** button next to the rule in the [Web UI](Using-the-Web-UI.md). This triggers the full deletion process instantly.
+If you need to remove a rule immediately and bypass the grace period, you can use the **"Force Delete"** button next to the rule in the [Web UI](UsingtheWebUI.md). This triggers the full deletion process instantly.
