@@ -42,7 +42,7 @@ services:
 
 ### Access Policy Labels (Zero Trust)
 
-These labels define the initial Cloudflare Access Policy for the endpoint. **Note:** These can be overridden by changes made in the DockFlare [Web UI](Using-the-Web-UI.md).
+These labels define the initial Cloudflare Access Policy for the endpoint. **Note:** These can be overridden by changes made in the DockFlare [Web UI](https://github.com/ChrispyBacon-dev/DockFlare/wiki/UsingtheWebUI.md).
 
 | Label | Description | Default | Example |
 | :--- | :--- | :--- | :--- |
