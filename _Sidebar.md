@@ -19,7 +19,7 @@
     *   [Using the Web UI](UsingtheWebUI.md)
 *   **Advanced Topics**
     *   [External `cloudflared` Mode](ExternalcloudflaredMode.md)
-    *   [Switching Between Modes](ExternalcloudflaredMode.md)
+    *   [Switching Between Modes](Switching-Between-Modes.md)
     *   [Performance Tuning](PerformanceTuning.md)
     *   [Content Security Policy (CSP)](ContentSecurityPolicy.md)
 *   **Troubleshooting**
