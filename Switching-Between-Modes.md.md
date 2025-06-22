@@ -7,7 +7,7 @@ Switching between DockFlare's Internal (managed) and External `cloudflared` mode
 >
 > Switching modes is not an automated process. It requires manual cleanup of resources on both your Docker host and the Cloudflare dashboard. Failure to follow these steps can result in orphaned configurations, conflicting DNS records, and services being unreachable.
 >
-> **The safest path is always to ensure a clean state.** Before proceeding, please read the [External `cloudflared` Mode](External-cloudflared-Mode.md) guide to fully understand its requirements.
+> **The safest path is always to ensure a clean state.** Before proceeding, please read the [External `cloudflared` Mode](ExternalcloudflaredMode.md) guide to fully understand its requirements.
 
 ---
 
