@@ -12,46 +12,41 @@ On startup, DockFlare performs a comprehensive initialization and reconciliation
 2.  **State Loading:** Loads the `state.json` file to understand previously managed rules and UI overrides.
 3.  **Cloudflare API Connection:** Connects to the Cloudflare API using your provided token.
 4.  **Tunnel Initialization:** Creates a new Cloudflare Tunnel (using `TUNNEL_NAME`) or verifies an existing one. In managed mode, it retrieves the necessary tunnel token.
-5.  **Agent Reconciliation (Managed Mode):** This is a critical step. DockFlare inspects the managed `cloudflared-agent` container (if it exists) and compares its configuration (network, image version) against the current `.env` settings. If a mismatch is found, it **automatically recreates the agent** to ensure it's always running with the correct configuration. If the agent doesn't exist, it's created.
+5.  **Agent Reconciliation (Managed Mode):** DockFlare inspects the managed `cloudflared-agent` container (if it exists) and compares its configuration (network, image version) against the current `.env` settings. If a mismatch is found, it **automatically recreates the agent** to ensure it's always running with the correct configuration. If the agent doesn't exist, it's created.
 6.  **Initial Scan:** DockFlare performs a full scan of all running Docker containers, processing their labels to establish a "desired state" of ingress rules.
 7.  **State Alignment:** It compares this desired state with the loaded `state.json` and the actual configuration on Cloudflare, making any necessary API calls to align DNS records, tunnel ingress rules, and Access Applications.
 
 #### 2. Continuous Event Monitoring
 Once initialized, DockFlare continuously listens for Docker container events (e.g., `start`, `stop`, `die`).
 
-#### 3. Label-Based Rule Management
-When a container starts, DockFlare inspects its labels to decide what to do.
-1.  **Prefix Detection:** It looks for labels matching the configured `LABEL_PREFIX` (default: **`dockflare.`**).
-2.  **Enablement:** It checks for the essential `dockflare.enable="true"` label.
-3.  **Rule Definition:** It reads labels like `dockflare.hostname`, `dockflare.path`, and `dockflare.service` to construct one or more ingress rules for the container.
-4.  **Cloudflare Configuration:** For each valid rule, DockFlare automatically:
-    *   Creates or verifies a CNAME DNS record for the hostname.
-    *   Adds the ingress rule (hostname + path + service) to the Cloudflare Tunnel configuration.
-    *   If Access Policy labels (e.g., `dockflare.access.policy`) are present, it creates or updates the corresponding Cloudflare Access Application.
-    *   Saves the complete rule definition to `state.json`.
+#### 3. Rule & Policy Management
+Based on Docker events or UI actions, DockFlare manages all aspects of a service's exposure:
+-   **From Docker Labels:** When a container starts, DockFlare reads its `dockflare.*` labels to automatically create or update the corresponding DNS CNAME record, Tunnel Ingress Rule, and initial Cloudflare Access Policy.
+-   **From the Web UI:** Users can create/edit/delete rules for non-Docker services and override the Access Policy for any rule. These UI-driven changes are saved to `state.json` and take precedence over container labels.
 
-#### 4. UI-Based Rule Management
-DockFlare isn't limited to Docker containers. The Web UI provides powerful manual management capabilities.
--   **Manual Rules:** You can **add, edit, and delete** ingress rules for non-Dockerized services (like a router or a VM). DockFlare manages the associated DNS records and ingress rules just as it does for container-based rules.
--   **Access Policy Overrides:** For any rule (Docker or manual), you can use the UI to set or change its Access Policy. This UI-set policy is saved in `state.json` and **takes precedence over any labels** on a container, surviving restarts.
--   **Revert to Labels:** The UI provides a "Revert" button to remove the policy override, allowing the container's labels to take control again during the next reconciliation.
+#### 4. Graceful Deletion & Cleanup
+When a container stops, its rules are marked for deletion after a configurable grace period. This prevents downtime during simple restarts. After the period expires, a background task removes all associated resources (DNS, Ingress Rule, Access Application) from Cloudflare.
 
-#### 5. Graceful Deletion & Cleanup
-1.  **Container Stop:** When a labeled container stops, DockFlare marks its rules for deletion but does not act immediately.
-2.  **Grace Period:** It waits for the duration specified in `GRACE_PERIOD_SECONDS`. This prevents rules from being torn down during a simple container restart or temporary stop. See [Understanding Graceful Deletion](Understanding-Graceful-Deletion.md).
-3.  **Cleanup:** After the grace period expires, a periodic cleanup task removes the CNAME DNS record, the ingress rule from the tunnel, and any associated Access Application from Cloudflare.
+---
 
-### Example Workflow
+### Design Philosophy: Why the API-Centric Approach?
 
-1.  **Start DockFlare**: You run the DockFlare container. It initializes, creates/connects to its tunnel, and starts the reconciled `cloudflared` agent.
-2.  **Label a Container**: You start a new `nginx` container with these labels:
-    *   `dockflare.enable="true"`
-    *   `dockflare.hostname="my-app.example.com"`
-    *   `dockflare.service="http://nginx-container-name:80"`
-    *   `dockflare.access.policy="authenticate"` (Optional initial policy)
-3.  **Automatic Configuration**: DockFlare detects the new container and automatically creates the DNS record, ingress rule, and "authenticate" Access Application. Your service is now live.
-4.  **Add a Manual Rule**: You use the Web UI to add a manual rule for `nas.example.com` pointing to `http://192.168.1.50`, with a "Bypass" Access Policy. DockFlare creates the necessary DNS and ingress rule.
-5.  **Stop the Container**: You stop the `nginx` container. DockFlare marks its rule for deletion after the grace period.
-6.  **Restart the Container**: Before the grace period ends, you start the `nginx` container again. DockFlare detects the start event and cancels the pending deletion, keeping your service online without interruption.
+A common question is why DockFlare relies heavily on the Cloudflare API instead of just using the `cloudflared` command-line tool or a tunnel's specific credentials (`cert.pem`). The answer lies in the granularity of control required for automation.
 
-This dynamic process, combining declarative label-based setup with a flexible UI for manual rules and policy overrides, minimizes manual Cloudflare configuration while providing robust and resilient service exposure.
+#### API Token vs. `cloudflared login`
+DockFlare uses two different types of credentials for two different jobs:
+1.  **The `cloudflared` Agent's Token:** This is a tunnel-specific credential that the `cloudflared` agent container uses for one job only: establishing the secure connection to Cloudflare's edge. DockFlare retrieves this token and passes it to the agent.
+2.  **Your Cloudflare API Token:** This is what gives DockFlare its "brains." A broader API token is necessary because the tunnel's own credentials **cannot** perform critical automation tasks, such as:
+    *   **Managing Access Policies:** Creating, updating, and deleting Zero Trust applications and rules.
+    *   **Managing DNS Records:** Juggling dozens of CNAME records across multiple domains for all the services pointing to the one tunnel.
+    *   **Managing Tunnels Themselves:** Finding, creating, or listing other tunnels on the account for the UI.
+
+While providing an API token requires care, it's the only way to achieve the level of automation DockFlare offers. **Best Practice:** Always create a dedicated API Token for DockFlare with only the minimum required permissions (`Zone:DNS:Edit` and `Account:Cloudflare Tunnel:Edit`).
+
+#### Direct API Calls vs. `cloudflared` CLI Commands
+While the `cloudflared` command-line tool is excellent for running the tunnel, DockFlare uses direct API calls for all management tasks for several key reasons:
+-   **Granular Control:** The API offers detailed control over Access Policies and complex DNS configurations that simply aren't available via the CLI.
+-   **Reliable State Management:** Receiving structured JSON responses from an API is far more reliable for automation than parsing human-readable text output from a CLI command, which can change between versions and break the application.
+-   **Service-Level Cleanup:** `cloudflared tunnel delete` is an all-or-nothing command that deletes the entire tunnel. DockFlare's API-based approach allows it to manage rules at a granular level. When one container out of ten stops, DockFlare surgically removes only the CNAME and ingress rule for that one service, leaving the other nine (and the tunnel itself) completely untouched.
+
+In short, DockFlare uses the `cloudflared` binary for what it does best—running the secure connection—and the Cloudflare API for what *it* does best: providing the robust, structured control needed for powerful automation.
