@@ -1,45 +1,57 @@
 # Environment Variables
 
-DockFlare is configured primarily through environment variables. These can be set directly in your `docker run` command or, more commonly, using an `.env` file with Docker Compose.
+DockFlare is configured primarily through environment variables. These can be set directly in your `docker run` command or, more commonly, using an `.env` file alongside your `docker-compose.yml`.
 
-| Variable                   | Description                                                                                                | Default             | Required?                                       |
-| :------------------------- | :--------------------------------------------------------------------------------------------------------- | :------------------ | :---------------------------------------------- |
-| **Cloudflare Credentials** |                                                                                                            |                     |                                                 |
-| `CF_API_TOKEN`             | Your Cloudflare API token with `Zone:DNS:Edit` and `Account:Cloudflare Tunnel:Edit` permissions.             | (None)              | **Yes**                                         |
-| `CF_ACCOUNT_ID`            | Your Cloudflare account ID. Found in the Cloudflare dashboard overview.                                     | (None)              | **Yes**                                         |
-| `CF_ZONE_ID`               | The Zone ID of your *default* domain on Cloudflare. Used if a container label doesn't specify a `zonename`. | (None)              | **Yes** (unless *all* containers use `zonename`) |
-| **Tunnel Configuration**   |                                                                                                            |                     |                                                 |
-| `TUNNEL_NAME`              | The desired name for the Cloudflare Tunnel that DockFlare will create and manage (Internal Mode only).       | `dockflared-tunnel` | **Yes** (unless `USE_EXTERNAL_CLOUDFLARED=true`)  |
-| **Behavior Configuration** |                                                                                                            |                     |                                                 |
-| `GRACE_PERIOD_SECONDS`     | Time (in seconds) to wait before removing ingress rules after a labeled container stops.                     | `28800` (8 hours)   | No                                              |
-| `CLEANUP_INTERVAL_SECONDS` | How often (in seconds) DockFlare checks for stopped containers whose grace period has expired.               | `300` (5 minutes)   | No                                              |
-| `LABEL_PREFIX`             | The prefix used for Docker labels that DockFlare monitors.                                                  | `cloudflare.tunnel` | No                                              |
-| `SCAN_ALL_NETWORKS`        | If `true`, DockFlare scans containers across all Docker networks, not just its own. Useful if target containers are on different networks and not attached to `cloudflare-net`. | `false`             | No                                              |
-| `CLOUDFLARED_NETWORK_NAME` | The name of the Docker network used for the internally managed `cloudflared` agent.                           | `cloudflare-net`    | No                                              |
-| `STATE_FILE_PATH`          | The path inside the container where the `state.json` file is stored.                                       | `/app/data/state.json` | No                                              |
-| **External Mode**          | (Only relevant if using an existing `cloudflared` instance)                                                |                     |                                                 |
-| `USE_EXTERNAL_CLOUDFLARED` | Set to `true` to enable External Mode. DockFlare will manage rules for an existing tunnel instead of creating one. | `false`             | No                                              |
-| `EXTERNAL_TUNNEL_ID`       | The UUID of the existing Cloudflare Tunnel to manage when `USE_EXTERNAL_CLOUDFLARED` is `true`.               | (None)              | **Yes** (if `USE_EXTERNAL_CLOUDFLARED=true`)    |
-| **Performance Tuning**     |                                                                                                            |                     |                                                 |
-| `MAX_CONCURRENT_DNS_OPS`   | Maximum number of simultaneous DNS operations (create/delete) allowed. Helps prevent API rate limits.        | `3`                 | No                                              |
-| `RECONCILIATION_BATCH_SIZE`| Number of DNS records to process in each batch during startup reconciliation.                              | `3`                 | No                                              |
+| Variable | Description | Default | Required? |
+| :--- | :--- | :--- | :--- |
+| **Cloudflare Credentials** | | | |
+| `CF_API_TOKEN` | Your Cloudflare API token. Must have `Zone:DNS:Edit` and `Account:Cloudflare Tunnel:Edit` permissions. | (None) | **Yes** |
+| `CF_ACCOUNT_ID` | Your Cloudflare Account ID. Found on your main Cloudflare dashboard URL. | (None) | **Yes** |
+| `CF_ZONE_ID` | The Zone ID of your primary domain. Used for DNS records if a container label doesn't specify a different `zonename`. | (None) | **Yes** |
+| **Internal (Managed) Mode** | *These are used when DockFlare manages the `cloudflared` agent.* | | |
+| `TUNNEL_NAME` | The name for the Cloudflare Tunnel that DockFlare will create and manage. | `dockflare-tunnel` | **Yes** (unless in External Mode) |
+| `CLOUDFLARED_IMAGE` | The Docker image to use for the managed `cloudflared` agent. | `cloudflare/cloudflared:latest` | No |
+| `CLOUDFLARED_NETWORK_NAME` | The Docker network to attach the managed agent to. Must be the same network as your target services. | `cloudflare-net` | No |
+| **External Mode** | *These are used when you manage the `cloudflared` agent yourself.* | | |
+| `USE_EXTERNAL_CLOUDFLARED` | Set to `true` to enable External Mode. | `false` | No |
+| `EXTERNAL_TUNNEL_ID` | The UUID of the existing Cloudflare Tunnel to manage when in External Mode. | (None) | **Yes** (if `USE_EXTERNAL_CLOUDFLARED=true`) |
+| **Behavior & Scanning** | | | |
+| `LABEL_PREFIX` | The prefix for Docker labels that DockFlare monitors. The trailing dot is optional. | `dockflare` | No |
+| `GRACE_PERIOD_SECONDS` | Time (in seconds) to wait before deleting rules after a container stops. Prevents downtime during restarts. | `3600` (1 hour) | No |
+| `CLEANUP_INTERVAL_SECONDS` | How often (in seconds) DockFlare checks for expired rules to delete. | `300` (5 minutes) | No |
+| `SCAN_ALL_NETWORKS` | If `true`, DockFlare scans containers across all Docker networks, not just its own. | `false` | No |
+| `TUNNEL_DNS_SCAN_ZONE_NAMES`| A comma-separated list of additional zone names to scan when viewing DNS records for tunnels in the UI. | (None) | No |
+| **Performance & Tuning** | | | |
+| `AGENT_STATUS_UPDATE_INTERVAL_SECONDS` | How often (in seconds) the agent's status is checked and updated in the UI. | `10` | No |
+| `MAX_CONCURRENT_DNS_OPS` | Maximum number of simultaneous DNS operations allowed. Helps prevent API rate-limiting. | `3` | No |
+| `RECONCILIATION_BATCH_SIZE`| Number of containers to process in each batch during the initial startup scan. | `5` | No |
+| **Advanced/Internal** | | | |
+| `STATE_FILE_PATH` | The path inside the container where the `state.json` file is stored. | `/app/data/state.json` | No |
+| `DEFAULT_NO_TLS_VERIFY` | Sets the global default for whether to verify the TLS certificate of origin services. Can be overridden per rule. | `false` | No |
+| `TRUSTED_PROXIES` | A comma-separated list of trusted proxy IPs/CIDR ranges for secure request handling. | (None) | No |
+| `TZ` | Your local timezone (e.g., `America/New_York`) to ensure correct log timestamps. | (None) | No |
 
-**Example `.env` File:**
+### Example `.env` File
 
 ```dotenv
-# Required
+# --- Required Settings ---
 CF_API_TOKEN=your_cloudflare_api_token_here
 CF_ACCOUNT_ID=your_cloudflare_account_id_here
 CF_ZONE_ID=your_cloudflare_zone_id_here
 
-# Required for Internal Mode (Default)
+# --- Configuration for Internal (Managed) Mode ---
 TUNNEL_NAME=my-dockflare-tunnel
+CLOUDFLARED_NETWORK_NAME=cloudflare-net
 
-# Optional
-GRACE_PERIOD_SECONDS=3600 # 1 hour grace period
-LABEL_PREFIX=cf.ingress   # Use a different label prefix
+# --- Optional Customizations ---
+# Use a custom label prefix (e.g., 'cf.ingress.')
+LABEL_PREFIX=dockflare
+# Set a 10-minute grace period
+GRACE_PERIOD_SECONDS=600
+# Set your timezone
+TZ=America/New_York
 
-# Example for External Mode (Mutually exclusive with TUNNEL_NAME)
+# --- Example for External Mode (mutually exclusive with Internal Mode settings) ---
 # USE_EXTERNAL_CLOUDFLARED=true
 # EXTERNAL_TUNNEL_ID=xxxxxxxx-xxxx-xxxx-xxxx-xxxxxxxxxxxx
 ```
