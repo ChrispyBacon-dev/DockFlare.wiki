@@ -1,14 +1,14 @@
 # Basic Usage (Single Domain)
 
-This is the standard method for exposing a single service from a Docker container through DockFlare using one public hostname.
+This is the standard and most common method for exposing a single service from a Docker container using one public hostname.
 
 ### Labeling Strategy
 
-You add a set of labels directly to the container definition, using the keys described in [Container Labels](ContainerLabels.md).
+You add a set of non-indexed labels directly to the container's definition in your `docker-compose.yml`. These keys are described in detail in the [Container Labels](ContainerLabels.md) page.
 
-### Example `docker-compose.yml`
+### Example 1: Exposing a Public Web Service
 
-Here's an example of exposing a simple `nginx` service as `my-web-app.example.com`. Assume DockFlare and this service are on the same `cloudflare-net` Docker network.
+Here's an example of exposing a simple `nginx` web server as `www.example.com`. We assume both DockFlare and this new service are on the same `cloudflare-net` Docker network, allowing them to communicate.
 
 ```yaml
 version: '3.8'
@@ -27,46 +27,61 @@ services:
       - /var/run/docker.sock:/var/run/docker.sock:ro
       - dockflare_data:/app/data
     networks:
-      - cloudflare-net # DockFlare needs access to the network
+      - cloudflare-net
 
-  # The service you want to expose
-  my-web-app:
+  # The web service you want to expose
+  my-website:
     image: nginx:latest
-    container_name: my-nginx-app
+    container_name: my-website
     restart: unless-stopped
     networks:
       - cloudflare-net # Must be on a network DockFlare can reach
     labels:
       # --- DockFlare Labels ---
       # 1. Enable DockFlare management for this container
-      cloudflare.tunnel.enable: "true"
+      - "dockflare.enable=true"
 
-      # 2. Define the public hostname (must be in a zone you control via CF_ZONE_ID or zonename label)
-      cloudflare.tunnel.hostname: "my-web-app.example.com"
+      # 2. Define the public hostname
+      - "dockflare.hostname=www.example.com"
 
-      # 3. Define the internal service target (protocol://container_name_or_ip:port)
-      #    Using container name requires Docker's internal DNS resolution on the shared network.
-      cloudflare.tunnel.service: "http://my-web-app:80"
+      # 3. Define the internal service address (protocol://container_name:port)
+      - "dockflare.service=http://my-website:80"
+      # This rule will be public by default.
+```
 
-      # 4. Optional: Specify the zone if different from CF_ZONE_ID
-      # cloudflare.tunnel.zonename: "example.com"
+When you run `docker compose up -d`, DockFlare detects the `my-website` container and automatically creates the Cloudflare DNS record and Tunnel ingress rule. Your service becomes publicly accessible at `https://www.example.com`.
 
-      # 5. Optional: Disable TLS verification if the internal service uses HTTPS with self-signed certs
-      # cloudflare.tunnel.no_tls_verify: "true"
+### Example 2: Exposing a Private Service with an Access Policy
 
-volumes:
-  dockflare_data:
+Here, we'll expose a private service (like a dashboard) and secure it using a Cloudflare Access policy, requiring users to log in.
 
-networks:
-  cloudflare-net:
+```yaml
+# (Continuing from the services block above)
+
+  # A private dashboard you want to expose securely
+  private-dashboard:
+    image: some/dashboard-app
+    container_name: private-dashboard
+    restart: unless-stopped
+    networks:
+      - cloudflare-net
+    labels:
+      # --- Ingress Labels ---
+      - "dockflare.enable=true"
+      - "dockflare.hostname=dashboard.example.com"
+      - "dockflare.service=http://private-dashboard:8080"
+
+      # --- Access Policy Labels ---
+      # 4. Secure this service with a Cloudflare Access policy
+      - "dockflare.access.policy=authenticate"
+      - "dockflare.access.session_duration=8h"
 ```
 
 ### Explanation
 
-1.  **`cloudflare.tunnel.enable: "true"`**: Tells DockFlare to manage this container.
-2.  **`cloudflare.tunnel.hostname: "my-web-app.example.com"`**: Specifies that traffic to `my-web-app.example.com` should be routed through the tunnel. DockFlare will create a CNAME DNS record for this hostname pointing to the tunnel.
-3.  **`cloudflare.tunnel.service: "http://my-web-app:80"`**: Instructs the Cloudflare Tunnel to forward requests for `my-web-app.example.com` to port 80 of the container named `my-web-app` using HTTP. The container name `my-web-app` is resolvable on the `cloudflare-net` network via Docker's built-in DNS.
-4.  **`cloudflare.tunnel.zonename` (Optional):** If `example.com` is not the zone specified by the `CF_ZONE_ID` environment variable in DockFlare's configuration, you would uncomment and set this label.
-5.  **`cloudflare.tunnel.no_tls_verify` (Optional):** Only needed if your internal service uses `https://` and has a certificate that Cloudflare shouldn't (or cannot) verify (like a self-signed certificate). For standard HTTP services, it's not required.
+1.  **`dockflare.enable="true"`**: This is the master switch that tells DockFlare to pay attention to this container.
+2.  **`dockflare.hostname="dashboard.example.com"`**: This specifies the public URL. DockFlare will create a CNAME DNS record for this hostname pointing to your tunnel.
+3.  **`dockflare.service="http://private-dashboard:8080"`**: This tells the Cloudflare Tunnel where to send the traffic internally. Because both containers are on the `cloudflare-net` network, Docker's built-in DNS can resolve the container name `private-dashboard`.
+4.  **`dockflare.access.policy="authenticate"`**: This is the key for Zero Trust security. DockFlare will automatically create a Cloudflare Access Application for `dashboard.example.com` that requires users to authenticate with an identity provider you've configured in your Cloudflare account.
 
-When you run `docker compose up -d` with this configuration, DockFlare will detect the `my-web-app` container and automatically configure Cloudflare Tunnel and DNS to make `http://my-web-app.example.com` (or `https://` if Cloudflare provides it) accessible publicly.
+This combination of ingress and access labels allows you to define your entire service exposure and security posture declaratively from your `docker-compose.yml` file.
