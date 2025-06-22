@@ -5,6 +5,7 @@
     *   [Accessing the Web UI](AccessingtheWebUI.md)
 *   **Core Concepts**
     *   [How DockFlare Works](How‐DockFlare‐Works.md)
+    *   [Access Policy Best Practices](Access-Policy-Best-Practices.md)
     *   [Internal vs External `cloudflared`](InternalvsExternalcloudflared.md)
     *   [State-Persistence](StatePersistence.md)
 *   **Configuration**
