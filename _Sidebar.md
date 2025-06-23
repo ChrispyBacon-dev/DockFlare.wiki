@@ -21,6 +21,7 @@
 *   **Advanced Topics**
     *   [External `cloudflared` Mode](ExternalcloudflaredMode.md)
     *   [Switching Between Modes](Switching-Between-Modes.md)
+    *   [Monitoring with Prometheus & Grafana](Monitoring-with-Prometheus-&-Grafana.md)
     *   [Performance Tuning](PerformanceTuning.md)
     *   [Content Security Policy (CSP)](ContentSecurityPolicy.md)
 *   **Troubleshooting**
