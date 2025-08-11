@@ -49,7 +49,7 @@ Create a file named `docker-compose.yml` with the following content. This define
    **Note:** The `labels` on the `dockflare` service are optional but recommended. They demonstrate how to expose a service—in this case, the DockFlare UI itself. Make sure to choose a secure `access.policy` if you use them.
 
 
-### 3. Run DockFlare
+### 2. Run DockFlare
 
 Navigate to the directory containing your `docker-compose.yml` and `.env` files in your terminal and run:
 
