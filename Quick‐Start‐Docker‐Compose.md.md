@@ -18,8 +18,6 @@ Create a file named `docker-compose.yml` with the following content. This define
        ports:
          - "5000:5000"
        # This file contains your Cloudflare credentials and settings.
-       env_file:
-         - .env
        environment:
          # Set your local timezone to see correct timestamps in the logs.
          - TZ=Europe/Zurich
@@ -50,55 +48,6 @@ Create a file named `docker-compose.yml` with the following content. This define
    ```
    **Note:** The `labels` on the `dockflare` service are optional but recommended. They demonstrate how to expose a service—in this case, the DockFlare UI itself. Make sure to choose a secure `access.policy` if you use them.
 
-### 2. Create `.env` File
-
-Create a file named `.env` in the same directory. This file stores your sensitive credentials and configuration settings.
-
-**Replace the placeholder values with your actual Cloudflare details.**
-
-   ```dotenv
-   # --- Required Settings ---
-
-   # Cloudflare API Token with necessary permissions (see Prerequisites).
-   CF_API_TOKEN=your_cloudflare_api_token
-
-   # Your Cloudflare Account ID (found on your main Cloudflare dashboard).
-   CF_ACCOUNT_ID=your_cloudflare_account_id
-
-   # The Zone ID for the domain you want to use.
-   CF_ZONE_ID=your_cloudflare_zone_id
-
-   # --- Tunnel Configuration (Managed Mode) ---
-
-   # A name for the tunnel DockFlare will create and manage.
-   TUNNEL_NAME=dockflare-tunnel
-
-   # The name of the Docker network for the managed cloudflared agent.
-   # This MUST match the network in your docker-compose.yml.
-   CLOUDFLARED_NETWORK_NAME=cloudflare-net
-
-   # --- Optional Settings ---
-
-   # The label prefix DockFlare looks for. Defaults to "dockflare.".
-   # Set to "cloudflare.tunnel" for legacy compatibility if needed.
-   # LABEL_PREFIX=dockflare.
-
-   # Grace period in seconds before a rule is deleted after a container stops.
-   GRACE_PERIOD_SECONDS=3600
-
-   # You generally do not need to change the settings below this line.
-   # ----------------------------------------------------------------
-   CLEANUP_INTERVAL_SECONDS=300
-   AGENT_STATUS_UPDATE_INTERVAL_SECONDS=10
-   SCAN_ALL_NETWORKS=false
-   MAX_CONCURRENT_DNS_OPS=3
-   RECONCILIATION_BATCH_SIZE=3
-   # For advanced proxy setups, e.g. TRUSTED_PROXIES=172.16.0.0/12
-   # TRUSTED_PROXIES=
-   DEFAULT_NO_TLS_VERIFY=false
-   STATE_FILE_PATH=/app/data/state.json
-   ```
-**Important:** Ensure the `.env` file is protected and not committed to public repositories.
 
 ### 3. Run DockFlare
 
