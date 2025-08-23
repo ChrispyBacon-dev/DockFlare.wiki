@@ -9,7 +9,6 @@
     *   [Internal vs External `cloudflared`](InternalvsExternalcloudflared.md)
     *   [State-Persistence](StatePersistence.md)
 *   **Configuration**
-    *   [Environment Variables](EnvironmentVariables.md)
     *   [Container Labels](ContainerLabels.md)
 *   **Usage Guide**
     *   [Basic Usage (Single Domain)](BasicUsageSingleDomain.md)
