@@ -4,4 +4,4 @@ DockFlare Web:
 https://dockflare.app/docs/quick-start-docker-compose
 
 Repo:
-https://github.com/ChrispyBacon-dev/DockFlare/blob/stable/dockflare/app/templates/docs/navigation.md
+https://github.com/ChrispyBacon-dev/DockFlare/blob/stable/dockflare/app/templates/docs/en/navigation.md
